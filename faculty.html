@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LabMark — Faculty</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#7c3aed;--pk:#ec4899;--grad:linear-gradient(135deg,#7c3aed,#ec4899);
+  --bg:#fdf4ff;--w:#fff;--txt:#1e1b4b;--muted:#6b7280;--brd:#ede9fe;
+  --success:#10b981;--danger:#ef4444;--warn:#f59e0b;
+  --nav-h:62px;--bottom-bar:64px;
+}
+html,body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100%}
+
+/* NAV */
+nav{background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd);
+  padding:0 16px;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(124,58,237,.07)}
+.nav-l{display:flex;align-items:center;gap:10px}
+.nav-logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.brand{font-family:'Sora',sans-serif;font-weight:700;font-size:1rem}
+.brand-sub{font-size:.7rem;color:var(--muted)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.chip{background:#f3e8ff;border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:500;color:var(--p);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.btn-sm{border:1.5px solid var(--brd);background:transparent;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.78rem;color:var(--muted);transition:all .2s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-sm:hover{border-color:var(--pk);color:var(--pk)}
+
+/* BOTTOM NAV (mobile) */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(255,255,255,.98);backdrop-filter:blur(20px);
+  border-top:1px solid var(--brd);height:var(--bottom-bar);box-shadow:0 -4px 20px rgba(124,58,237,.08)}
+.bn-scroll{display:flex;overflow-x:auto;height:100%;align-items:center;padding:0 6px;gap:2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bn-scroll::-webkit-scrollbar{display:none}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:58px;padding:6px 6px;border-radius:12px;border:none;background:transparent;
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;gap:2px}
+.bn-item:active{transform:scale(.93)}
+.bn-item.active{background:#f3e8ff}
+.bn-emoji{font-size:1.15rem;line-height:1}
+.bn-label{font-size:.55rem;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.bn-item.active .bn-label{color:var(--p)}
+
+main{max-width:1120px;margin:0 auto;padding:20px 16px}
+
+/* TABS — desktop only */
+.tabs{display:flex;gap:4px;background:#f3e8ff;border-radius:12px;padding:5px;margin-bottom:22px;flex-wrap:wrap}
+.tab{flex:1;min-width:80px;text-align:center;padding:9px 6px;border:none;border-radius:8px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;color:var(--p);background:transparent;transition:all .2s;white-space:nowrap}
+.tab.active{background:#fff;box-shadow:0 2px 10px rgba(124,58,237,.15);font-weight:600}
+
+/* SECTIONS */
+.sec{display:none}.sec.active{display:block}
+
+/* FILTER BAR */
+.filter-bar{background:var(--w);border-radius:16px;padding:14px 16px;border:1px solid var(--brd);
+  margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+.fl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+select,input[type=text]{padding:8px 10px;border-radius:8px;border:1.5px solid var(--brd);
+  font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--txt);background:var(--bg);outline:none;
+  transition:border-color .2s;width:100%;max-width:100%}
+select:focus,input:focus{border-color:var(--p)}
+.btn-load{padding:9px 18px;border-radius:8px;background:var(--grad);color:#fff;border:none;
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.84rem;
+  box-shadow:0 4px 14px rgba(124,58,237,.25);transition:all .2s;white-space:nowrap;align-self:flex-end}
+.btn-load:hover{transform:translateY(-1px)}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--w);border-radius:14px;padding:14px 14px;border:1px solid var(--brd);box-shadow:0 2px 10px rgba(124,58,237,.06)}
+.stat-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.stat-num{font-family:'Sora',sans-serif;font-size:1.55rem;font-weight:700;margin-top:4px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* TABLE CARD */
+.card{background:var(--w);border-radius:18px;border:1px solid var(--brd);overflow:hidden;box-shadow:0 4px 18px rgba(124,58,237,.08);margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--brd);flex-wrap:wrap;gap:8px}
+.card-title{font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700}
+.head-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-act{padding:6px 11px;border-radius:7px;border:1.5px solid;cursor:pointer;font-size:.75rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap}
+.xl{border-color:#16a34a;color:#16a34a;background:transparent}.xl:hover{background:#16a34a;color:#fff}
+.pdf{border-color:#dc2626;color:#dc2626;background:transparent}.pdf:hover{background:#dc2626;color:#fff}
+.ppl{border-color:var(--p);color:var(--p);background:transparent}.ppl:hover{background:var(--p);color:#fff}
+.grn{border-color:var(--success);color:var(--success);background:transparent}.grn:hover{background:var(--success);color:#fff}
+
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{background:#f8f4ff;padding:9px 12px;text-align:left;font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--brd);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #f5f0ff;font-size:.83rem;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fdf8ff}
+
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:.71rem;font-weight:600;white-space:nowrap}
+.bg-green{background:#d1fae5;color:#059669}
+.bg-red{background:#fee2e2;color:#dc2626}
+.bg-purple{background:#ede9fe;color:var(--p)}
+.bg-yellow{background:#fef3c7;color:#d97706}
+.bg-gray{background:#f3f4f6;color:#6b7280}
+.bg-blue{background:#dbeafe;color:#1d4ed8}
+
+.prog{height:6px;border-radius:3px;background:#e9d5ff;overflow:hidden;min-width:60px}
+.prog-fill{height:100%;border-radius:3px;background:var(--grad)}
+
+/* TOGGLE LOCK */
+.tog{position:relative;width:38px;height:21px;display:inline-block;cursor:pointer;flex-shrink:0}
+.tog input{display:none}
+.tok-track{position:absolute;inset:0;border-radius:11px;background:#e5e7f0;transition:background .2s}
+.tog input:checked+.tok-track{background:#ef4444}
+.tok-knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .2s;pointer-events:none}
+.tog input:checked~.tok-knob{transform:translateX(17px)}
+
+/* DETAIL MODAL */
+.overlay{position:fixed;inset:0;background:rgba(15,10,40,.5);backdrop-filter:blur(8px);z-index:300;
+  display:flex;align-items:center;justify-content:center;padding:14px;
+  opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(124,58,237,.25);transform:scale(.95);transition:transform .25s}
+.overlay.open .modal{transform:scale(1)}
+.modal-head{background:var(--grad);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;z-index:2;border-radius:22px 22px 0 0}
+.modal-head h3{font-family:'Sora',sans-serif;font-size:1rem;font-weight:700}
+.modal-head p{font-size:.78rem;opacity:.85;margin-top:2px}
+.btn-cl{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.2);border:none;color:#fff;cursor:pointer;flex-shrink:0;font-size:1rem}
+
+.exp-block{border:1px solid var(--brd);border-radius:12px;margin:12px 16px;overflow:hidden}
+.exp-block-head{background:#f8f4ff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.exp-block-title{font-weight:700;font-size:.84rem}
+.exp-total{font-family:'Sora',sans-serif;font-size:.84rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rub-row{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #f5f0ff;font-size:.79rem;gap:8px}
+.rub-row:last-child{border-bottom:none}
+.rub-mark{font-weight:700;color:var(--p);flex-shrink:0}
+.rub-common{font-size:.64rem;background:#fce7f3;color:#be185d;padding:1px 6px;border-radius:8px;margin-left:4px;flex-shrink:0}
+.grand-bar{background:var(--grad);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.grand-label{font-size:.88rem;opacity:.85}
+.grand-val{font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:700}
+
+/* REPORTS TAB */
+.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rpt-card{border:1.5px solid var(--brd);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;background:var(--w)}
+.rpt-card:hover{border-color:var(--p);box-shadow:0 6px 20px rgba(124,58,237,.1);transform:translateY(-2px)}
+.rpt-card h4{font-size:.86rem;font-weight:700;margin-bottom:6px}
+.rpt-card p{font-size:.76rem;color:var(--muted);line-height:1.5}
+.rpt-btns{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.rb{padding:6px 12px;border-radius:7px;border:none;cursor:pointer;font-size:.75rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s}
+.rb-xl{background:#dcfce7;color:#16a34a}.rb-xl:hover{background:#16a34a;color:#fff}
+.rb-pdf{background:#fee2e2;color:#dc2626}.rb-pdf:hover{background:#dc2626;color:#fff}
+
+/* MARK REGISTER */
+.mr-info-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mr-stat{background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:100px;flex:1}
+.mr-stat-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.mr-stat-val{font-family:'Sora',sans-serif;font-size:1.15rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.mr-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:2px solid #c4b5fd}
+table.mr-tbl{width:100%;border-collapse:collapse;min-width:500px}
+table.mr-tbl th{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:8px 10px;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:center;border:1px solid #9333ea;white-space:nowrap}
+table.mr-tbl th.left{text-align:left}
+table.mr-tbl td{padding:7px 10px;border:1px solid #ede9fe;font-size:.79rem;vertical-align:middle;text-align:center}
+table.mr-tbl td.left{text-align:left}
+table.mr-tbl tr:hover td{background:#fdf4ff}
+table.mr-tbl tfoot td{background:#f5f0ff;font-weight:700;font-size:.77rem;color:var(--p);border-top:2px solid #c4b5fd}
+.mr-exp-header{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(236,72,153,.08));border:1px solid #e9d5ff;border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.mr-exp-title{font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700;color:var(--p)}
+.mr-exp-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.mark-ns{color:#c4b5fd;font-size:.72rem;font-style:italic}
+.mark-val{font-weight:700;color:var(--txt)}
+.total-val{font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mr-dl-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Print */
+@media print{
+  nav,.bottom-nav,.tabs,.filter-bar,.mr-info-bar,.mr-dl-btns,.toast{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:100%}
+  .card,.sec-card{border:none;box-shadow:none;border-radius:0}
+  .mr-tbl-wrap{border:1px solid #000;border-radius:0;overflow:visible}
+  table.mr-tbl th{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.mr-tbl td,table.mr-tbl th{border:1px solid #aaa!important}
+  table.mr-tbl tfoot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:landscape;margin:12mm}
+}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#fff;border-radius:12px;padding:11px 20px;box-shadow:0 8px 30px rgba(0,0,0,.12);
+  font-size:.84rem;font-weight:500;display:flex;align-items:center;gap:8px;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);z-index:999;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{border-left:4px solid var(--danger);color:var(--danger)}
+.toast.success{border-left:4px solid var(--success);color:#059669}
+.toast.info{border-left:4px solid var(--p);color:var(--p)}
+
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--brd);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:28px;color:var(--muted);font-size:.84rem}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .tabs{display:none}
+  .bottom-nav{display:flex}
+  main{padding:14px 12px;padding-bottom:calc(var(--bottom-bar) + 14px)}
+  .toast{bottom:calc(var(--bottom-bar) + 10px)}
+}
+@media(max-width:700px){
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .report-grid{grid-template-columns:1fr}
+  .filter-bar{padding:12px 12px}
+  .fg{min-width:calc(50% - 5px)}
+  .head-actions{gap:5px}
+  .btn-act{padding:5px 8px;font-size:.72rem}
+  .card-head{padding:12px 12px}
+  .mr-info-bar{gap:6px}
+  .mr-stat{min-width:80px;padding:8px 10px}
+  .mr-stat-val{font-size:1rem}
+}
+@media(max-width:480px){
+  nav{padding:0 10px}
+  .chip{max-width:80px;font-size:.72rem;padding:4px 8px}
+  .btn-sm{padding:5px 10px;font-size:.73rem}
+  .brand{font-size:.9rem}
+  .stat-row{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat{padding:12px 10px}
+  .stat-num{font-size:1.3rem}
+  .filter-bar{padding:10px}
+  .fg{min-width:calc(50% - 5px);flex:none}
+  .fg:last-of-type{min-width:100%}
+  .btn-load{width:100%}
+  .head-actions{width:100%;justify-content:flex-end}
+  .mr-info-bar{grid-template-columns:repeat(3,1fr);display:grid}
+  .mr-stat{min-width:unset}
+  .bn-item{min-width:50px}
+  .bn-label{font-size:.52rem}
+}
+@media(max-width:360px){
+  .bn-label{display:none}
+  .bn-emoji{font-size:1.3rem}
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-l">
+    <div class="nav-logo"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+    <div><div class="brand">LabMark</div><div class="brand-sub">Faculty Portal</div></div>
+  </div>
+  <div class="nav-r">
+    <span class="chip" id="facChip">Faculty</span>
+    <button class="btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bn-scroll">
+    <button class="bn-item active" onclick="switchTab('students')"><span class="bn-emoji">👥</span><span class="bn-label">Students</span></button>
+    <button class="bn-item" onclick="switchTab('markregister')"><span class="bn-emoji">📝</span><span class="bn-label">Register</span></button>
+    <button class="bn-item" onclick="switchTab('reports')"><span class="bn-emoji">📊</span><span class="bn-label">Reports</span></button>
+    <button class="bn-item" onclick="switchTab('activity')"><span class="bn-emoji">📋</span><span class="bn-label">Activity</span></button>
+  </div>
+</nav>
+
+<main>
+  <!-- DESKTOP TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('students')">👥 Students</button>
+    <button class="tab" onclick="switchTab('markregister')">📝 Mark Register</button>
+    <button class="tab" onclick="switchTab('reports')">📊 Reports</button>
+    <button class="tab" onclick="switchTab('activity')">📋 Activity</button>
+  </div>
+
+  <!-- ===== STUDENTS TAB ===== -->
+  <div id="tabStudents" class="sec active">
+    <div class="filter-bar">
+      <div class="fg"><span class="fl">Course</span><select id="fCourse"><option value="">All Courses</option></select></div>
+      <div class="fg"><span class="fl">Year</span><select id="fYear"><option value="">All Years</option></select></div>
+      <div class="fg"><span class="fl">Section</span><select id="fSection"><option value="">All Sections</option></select></div>
+      <div class="fg"><span class="fl">Search</span><input type="text" id="fSearch" placeholder="Roll No / Name" oninput="renderTable()"></div>
+      <button class="btn-load" onclick="loadStudents()">🔍 Load Students</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="stat-lbl">Total</div><div class="stat-num" id="sTotal">—</div></div>
+      <div class="stat"><div class="stat-lbl">Started</div><div class="stat-num" id="sStarted">—</div></div>
+      <div class="stat"><div class="stat-lbl">Locked</div><div class="stat-num" id="sLocked">—</div></div>
+      <div class="stat"><div class="stat-lbl">Class Avg</div><div class="stat-num" id="sAvg">—%</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Student Marks Overview</span>
+        <div class="head-actions">
+          <button class="btn-act ppl" onclick="lockAll(true)">🔒 Lock All</button>
+          <button class="btn-act grn" onclick="lockAll(false)">🔓 Unlock</button>
+          <button class="btn-act xl" onclick="exportXL()">⬇ Excel</button>
+          <button class="btn-act pdf" onclick="exportPDF()">⬇ PDF</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>Course</th><th>Y/S</th><th>Progress</th><th>Score</th><th>%</th><th>Status</th><th>Lock</th><th>Detail</th></tr></thead>
+          <tbody id="studBody"><tr><td colspan="11" class="loading"><div class="spin"></div> Click Load to fetch</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MARK REGISTER TAB ===== -->
+  <div id="tabMarkregister" class="sec">
+    <div class="filter-bar">
+      <div class="fg"><span class="fl">Course *</span><select id="mr-c" onchange="mrLoadExperiments()"><option value="">Select Course</option></select></div>
+      <div class="fg"><span class="fl">Experiment *</span><select id="mr-e" disabled><option value="">Select Experiment</option></select></div>
+      <div class="fg"><span class="fl">Year</span><select id="mr-y"><option value="">All Years</option></select></div>
+      <div class="fg"><span class="fl">Section</span><select id="mr-s"><option value="">All Sections</option></select></div>
+      <button class="btn-load" onclick="mrLoad()">Load Register</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">📝 Experiment Mark Register</span>
+        <div class="mr-dl-btns">
+          <button class="rb rb-xl" onclick="mrDownloadExcel()">⬇ Excel</button>
+          <button class="rb rb-pdf" onclick="mrDownloadPDF()">⬇ PDF</button>
+          <button class="btn-sm" onclick="window.print()">🖨 Print</button>
+        </div>
+      </div>
+      <div style="padding:16px">
+        <!-- Stats bar -->
+        <div class="mr-info-bar" id="mrInfoBar" style="display:none">
+          <div class="mr-stat"><span class="mr-stat-lbl">Students</span><span class="mr-stat-val" id="mr-st-total">0</span></div>
+          <div class="mr-stat"><span class="mr-stat-lbl">Entered</span><span class="mr-stat-val" id="mr-st-entered">0</span></div>
+          <div class="mr-stat"><span class="mr-stat-lbl">Max Marks</span><span class="mr-stat-val" id="mr-st-max">0</span></div>
+          <div class="mr-stat"><span class="mr-stat-lbl">Class Avg</span><span class="mr-stat-val" id="mr-st-avg">—</span></div>
+          <div class="mr-stat"><span class="mr-stat-lbl">Highest</span><span class="mr-stat-val" id="mr-st-high">—</span></div>
+          <div class="mr-stat"><span class="mr-stat-lbl">Lowest</span><span class="mr-stat-val" id="mr-st-low">—</span></div>
+        </div>
+        <!-- Register output -->
+        <div id="mrOutput">
+          <div class="loading" style="padding:40px">Select a course and experiment, then click <strong>Load Register</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS TAB ===== -->
+  <div id="tabReports" class="sec">
+    <div class="filter-bar">
+      <div class="fg"><span class="fl">Course *</span><select id="rCourse"><option value="">Select Course</option></select></div>
+      <div class="fg"><span class="fl">Year</span><select id="rYear"><option value="">All</option></select></div>
+      <div class="fg"><span class="fl">Section</span><select id="rSection"><option value="">All</option></select></div>
+    </div>
+    <div class="report-grid">
+      <div class="rpt-card"><h4>📊 Average Summary</h4><p>Total average mark per student in roll-no order with percentage and lock status.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genReport('avg','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genReport('avg','pdf')">⬇ PDF</button></div></div>
+      <div class="rpt-card"><h4>🧪 Experiment-wise</h4><p>Total marks per experiment per student with grand total and percentage.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genReport('exp','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genReport('exp','pdf')">⬇ PDF</button></div></div>
+      <div class="rpt-card"><h4>📝 Rubric-wise</h4><p>Individual rubric mark per student per experiment (common + specific), sorted by roll no.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genReport('rubric','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genReport('rubric','pdf')">⬇ PDF</button></div></div>
+      <div class="rpt-card"><h4>📈 Comprehensive</h4><p>All three reports combined in a single multi-sheet Excel or PDF document.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genReport('full','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genReport('full','pdf')">⬇ PDF</button></div></div>
+    </div>
+  </div>
+
+  <!-- ===== ACTIVITY TAB ===== -->
+  <div id="tabActivity" class="sec">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">📋 Student Activity Log</span>
+        <button class="btn-act ppl" onclick="loadActivity()">↻ Refresh</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Timestamp</th><th>Roll No / User</th><th>Action</th><th>Detail</th></tr></thead>
+        <tbody id="actBody"><tr><td colspan="4" class="loading">Click Refresh to load</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)document.getElementById('overlay').classList.remove('open')">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div><h3 id="mName">Student</h3><p id="mSub">Mark Details</p></div>
+      <button class="btn-cl" onclick="document.getElementById('overlay').classList.remove('open')">✕</button>
+    </div>
+    <div id="mContent" style="padding-bottom:16px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwDKQy6srmPWy0AcRyoafufFqICIxAlvZhJtLIs3vHlHfJ3H_Xv00sMNUNtoPZE1oaa5g/exec';
+let user, students=[], allMarks=[], experiments=[], activeFilters={};
+
+// Cached mark register data
+let mrCache = { students:[], rubrics:[], expObj:{}, courseCode:'', stuMarks:[], year:'', section:'' };
+
+async function api(p){
+  const r = await fetch(GAS_URL,{method:'POST',redirect:'follow',body:JSON.stringify(p),headers:{'Content-Type':'text/plain'}});
+  return r.json();
+}
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='error'?'⚠ ':type==='success'?'✓ ':'ℹ ')+msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3400);
+}
+function logout(){ sessionStorage.clear(); location.href='index.html'; }
+
+// Tab names map: id suffix → desktop tab index, mobile bn index
+const TAB_NAMES = ['students','markregister','reports','activity'];
+
+function switchTab(t){
+  TAB_NAMES.forEach(n=>{
+    const el = document.getElementById('tab'+n[0].toUpperCase()+n.slice(1));
+    if(el) el.classList.toggle('active', n===t);
+  });
+  // Desktop tabs
+  document.querySelectorAll('.tabs .tab').forEach((b,i)=>b.classList.toggle('active',TAB_NAMES[i]===t));
+  // Mobile bottom nav
+  document.querySelectorAll('.bn-item').forEach((b,i)=>b.classList.toggle('active',TAB_NAMES[i]===t));
+
+  if(t==='activity') loadActivity();
+}
+
+async function init(){
+  const s=sessionStorage.getItem('lm_user');
+  if(!s){ location.href='index.html'; return; }
+  user=JSON.parse(s);
+  if(user.role!=='faculty'&&user.role!=='admin'){ location.href='index.html'; return; }
+  document.getElementById('facChip').textContent=user.name||'Faculty';
+
+  const [coursesRes,filtersRes]=await Promise.all([api({action:'getCourses'}),api({action:'getFilters'})]);
+  const courses=coursesRes.courses||[];
+  const f=filtersRes;
+
+  ['fCourse','rCourse','mr-c'].forEach(id=>{
+    const s=document.getElementById(id);
+    courses.forEach(c=>s.innerHTML+=`<option value="${c.courseCode}">${c.courseCode} – ${c.courseName}</option>`);
+  });
+  ['fYear','rYear','mr-y'].forEach(id=>{
+    const s=document.getElementById(id);
+    (f.years||[]).forEach(y=>s.innerHTML+=`<option>${y}</option>`);
+  });
+  ['fSection','rSection','mr-s'].forEach(id=>{
+    const s=document.getElementById(id);
+    (f.sections||[]).forEach(sec=>s.innerHTML+=`<option>${sec}</option>`);
+  });
+}
+
+/* ===== STUDENTS ===== */
+async function loadStudents(){
+  const courseCode=document.getElementById('fCourse').value;
+  const year=document.getElementById('fYear').value;
+  const section=document.getElementById('fSection').value;
+  activeFilters={courseCode,year,section};
+  document.getElementById('studBody').innerHTML=`<tr><td colspan="11" class="loading"><div class="spin"></div> Loading…</td></tr>`;
+
+  const [stuRes,markRes]=await Promise.all([
+    api({action:'getStudents',courseCode,year,section}),
+    api({action:'getAllMarks',courseCode})
+  ]);
+  students=stuRes.students||[];
+  allMarks=markRes.marks||[];
+
+  if(courseCode){
+    const er=await api({action:'getExperiments',courseCode});
+    experiments=er.experiments||[];
+  } else experiments=[];
+
+  updateStats(); renderTable();
+}
+
+function getStudTotals(rollNo){
+  const sm=allMarks.filter(m=>String(m.rollNo)===String(rollNo));
+  const tot=sm.reduce((a,m)=>a+m.mark,0);
+  const max=sm.reduce((a,m)=>a+m.maxMark,0);
+  return {tot,max,pct:max>0?((tot/max)*100).toFixed(1):'0.0'};
+}
+
+function updateStats(){
+  document.getElementById('sTotal').textContent=students.length;
+  const started=students.filter(s=>allMarks.some(m=>String(m.rollNo)===String(s.rollNo))).length;
+  document.getElementById('sStarted').textContent=started;
+  document.getElementById('sLocked').textContent=students.filter(s=>s.locked).length;
+  const avgArr=students.map(s=>parseFloat(getStudTotals(s.rollNo).pct));
+  const avg=avgArr.length?(avgArr.reduce((a,b)=>a+b,0)/avgArr.length).toFixed(1):0;
+  document.getElementById('sAvg').textContent=avg+'%';
+}
+
+function renderTable(){
+  const search=(document.getElementById('fSearch').value||'').toLowerCase();
+  const list=students.filter(s=>!search||String(s.rollNo).toLowerCase().includes(search)||s.name.toLowerCase().includes(search));
+  if(!list.length){document.getElementById('studBody').innerHTML='<tr><td colspan="11" class="loading">No students found</td></tr>';return;}
+  document.getElementById('studBody').innerHTML=list.map((s,i)=>{
+    const {tot,max,pct}=getStudTotals(s.rollNo);
+    const p=parseFloat(pct);
+    const barColor=p>=75?'var(--success)':p>=50?'var(--warn)':'var(--danger)';
+    const statusClass=s.locked?'bg-red':'bg-green';
+    return `<tr>
+      <td style="color:var(--muted);font-size:.78rem">${i+1}</td>
+      <td><strong>${s.rollNo}</strong></td>
+      <td>${s.name}</td>
+      <td><span class="badge bg-purple">${s.courseCode}</span></td>
+      <td>${s.year}/${s.section}</td>
+      <td style="min-width:90px">
+        <div class="prog"><div class="prog-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span style="font-size:.68rem;color:var(--muted)">${pct}%</span>
+      </td>
+      <td><strong>${tot}</strong><span style="color:var(--muted)">/${max}</span></td>
+      <td><strong style="color:${barColor}">${pct}%</strong></td>
+      <td><span class="badge ${statusClass}">${s.locked?'🔒 Locked':'✓ Open'}</span></td>
+      <td>
+        <label class="tog" title="Toggle lock">
+          <input type="checkbox" ${s.locked?'checked':''} onchange="toggleLock('${s.rollNo}',this.checked)">
+          <div class="tok-track"></div><div class="tok-knob"></div>
+        </label>
+      </td>
+      <td><button class="btn-act ppl" style="padding:4px 9px;font-size:.73rem" onclick="viewDetail('${s.rollNo}','${s.name.replace(/'/g,"\\'")}')">Detail</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function toggleLock(rollNo,locked){
+  const res=await api({action:'lockStudent',rollNo,locked,lockedBy:user.rollNo||'faculty'});
+  if(res.success){const s=students.find(x=>String(x.rollNo)===String(rollNo));if(s)s.locked=locked;toast(`${rollNo} ${locked?'locked':'unlocked'}`,'success');updateStats();renderTable();}
+  else toast(res.message||'Error','error');
+}
+
+async function lockAll(locked){
+  const visible=students.filter(s=>s.locked!==locked);
+  if(!visible.length){toast('No changes needed.');return;}
+  const rollNos=visible.map(s=>s.rollNo);
+  const res=await api({action:'lockBatch',rollNos,locked,lockedBy:user.rollNo||'faculty'});
+  if(res.success){visible.forEach(s=>s.locked=locked);toast(res.message,'success');updateStats();renderTable();}
+  else toast(res.message||'Error','error');
+}
+
+async function viewDetail(rollNo,name){
+  document.getElementById('mName').textContent=name;
+  document.getElementById('mSub').textContent=`Roll No: ${rollNo}`;
+  document.getElementById('mContent').innerHTML='<div class="loading"><div class="spin"></div> Loading…</div>';
+  document.getElementById('overlay').classList.add('open');
+
+  const [markRes,expRes]=await Promise.all([
+    api({action:'getMarks',rollNo,courseCode:activeFilters.courseCode||''}),
+    activeFilters.courseCode?api({action:'getExperiments',courseCode:activeFilters.courseCode}):Promise.resolve({experiments})
+  ]);
+
+  const marks=markRes.marks||[];
+  const exps=expRes.experiments||experiments;
+  if(!exps.length){document.getElementById('mContent').innerHTML='<p style="padding:20px;color:var(--muted)">Filter by course first to see experiment details.</p>';return;}
+
+  const rubricMap={};
+  await Promise.all(exps.map(async e=>{
+    const r=await api({action:'getRubricsForExp',courseCode:activeFilters.courseCode,expNo:e.expNo});
+    rubricMap[String(e.expNo)]=r.rubrics||[];
+  }));
+
+  let grand=0,grandMax=0;
+  let html=exps.map(exp=>{
+    const rubs=rubricMap[String(exp.expNo)]||[];
+    const em=marks.filter(m=>String(m.expNo)===String(exp.expNo));
+    const et=em.reduce((a,m)=>a+m.mark,0);
+    const emax=rubs.reduce((a,r)=>a+r.maxMark,0);
+    grand+=et; grandMax+=emax;
+    const rows=rubs.map(r=>{
+      const found=em.find(m=>String(m.rubricNo)===String(r.rubricNo));
+      return `<div class="rub-row">
+        <span style="flex:1">${r.rubricNo}. ${r.rubricName}${r.isCommon?'<span class="rub-common">Common</span>':''}</span>
+        <span class="rub-mark">${found!=null?found.mark:'—'} / ${r.maxMark}</span>
+      </div>`;
+    }).join('');
+    const complete=rubs.length>0&&rubs.every(r=>em.some(m=>String(m.rubricNo)===String(r.rubricNo)));
+    return `<div class="exp-block">
+      <div class="exp-block-head">
+        <span class="exp-block-title">Exp ${exp.expNo}: ${exp.expName} ${complete?'✓':''}</span>
+        <span class="exp-total">${et} / ${emax}</span>
+      </div>${rows||'<div class="rub-row"><span style="color:var(--muted)">No marks entered</span></div>'}
+    </div>`;
+  }).join('');
+
+  const pct=grandMax>0?((grand/grandMax)*100).toFixed(1):'0.0';
+  html+=`<div class="grand-bar"><span class="grand-label">Grand Total</span><span class="grand-val">${grand} / ${grandMax} (${pct}%)</span></div>`;
+  document.getElementById('mContent').innerHTML=html;
+}
+
+/* ===== MARK REGISTER ===== */
+async function mrLoadExperiments(){
+  const courseCode=document.getElementById('mr-c').value;
+  const expEl=document.getElementById('mr-e');
+  expEl.innerHTML='<option value="">Select Experiment</option>';
+  expEl.disabled=true;
+  if(!courseCode) return;
+  const res=await api({action:'getExperiments',courseCode});
+  (res.experiments||[]).forEach(e=>{
+    expEl.innerHTML+=`<option value="${e.expNo}">${e.expNo}. ${e.expName}</option>`;
+  });
+  expEl.disabled=false;
+}
+
+async function mrLoad(){
+  const courseCode=document.getElementById('mr-c').value;
+  const expNo=document.getElementById('mr-e').value;
+  const year=document.getElementById('mr-y').value;
+  const section=document.getElementById('mr-s').value;
+
+  if(!courseCode){toast('Please select a course','error');return;}
+  if(!expNo){toast('Please select an experiment','error');return;}
+
+  document.getElementById('mrOutput').innerHTML='<div class="loading"><div class="spin"></div> Loading mark register…</div>';
+  document.getElementById('mrInfoBar').style.display='none';
+
+  const [stuRes,markRes,rubRes,expRes]=await Promise.all([
+    api({action:'getStudents',courseCode,year,section}),
+    api({action:'getAllMarks',courseCode,expNo}),
+    api({action:'getRubricsForExp',courseCode,expNo}),
+    api({action:'getExperiments',courseCode})
+  ]);
+
+  const students=(stuRes.students||[]).sort((a,b)=>String(a.rollNo).localeCompare(String(b.rollNo)));
+  const marks=markRes.marks||[];
+  const rubrics=rubRes.rubrics||[];
+  const expList=expRes.experiments||[];
+  const expObj=expList.find(e=>String(e.expNo)===String(expNo))||{expName:'Experiment '+expNo,expNo};
+
+  if(!students.length){document.getElementById('mrOutput').innerHTML='<div class="loading">No students found for selected filter.</div>';return;}
+  if(!rubrics.length){document.getElementById('mrOutput').innerHTML='<div class="loading">No rubrics defined for this experiment. Add rubrics in RubricsDB.</div>';return;}
+
+  const stuMarks=students.map(s=>{
+    const sm=marks.filter(m=>String(m.rollNo)===String(s.rollNo));
+    const rubricMarks=rubrics.map(r=>{
+      const entry=sm.find(m=>String(m.rubricNo)===String(r.rubricNo));
+      return entry!==undefined?entry.mark:null;
+    });
+    const totalMarked=rubricMarks.reduce((a,m)=>a+(m!==null?Number(m):0),0);
+    const totalMax=rubrics.reduce((a,r)=>a+Number(r.maxMark||0),0);
+    const hasAny=rubricMarks.some(m=>m!==null);
+    const pct=(hasAny&&totalMax>0)?((totalMarked/totalMax)*100).toFixed(1):null;
+    return {student:s,rubricMarks,totalMarked,totalMax,hasAny,pct};
+  });
+
+  mrCache={students,rubrics,expObj,courseCode,stuMarks,year,section};
+
+  const totalMax=rubrics.reduce((a,r)=>a+Number(r.maxMark||0),0);
+  const entered=stuMarks.filter(s=>s.hasAny).length;
+  const pcts=stuMarks.filter(s=>s.hasAny&&s.pct!==null).map(s=>parseFloat(s.pct));
+  const avgPct=pcts.length?(pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(1):'—';
+  const highPct=pcts.length?Math.max(...pcts).toFixed(1)+'%':'—';
+  const lowPct=pcts.length?Math.min(...pcts).toFixed(1)+'%':'—';
+
+  document.getElementById('mrInfoBar').style.display='flex';
+  document.getElementById('mr-st-total').textContent=students.length;
+  document.getElementById('mr-st-entered').textContent=entered;
+  document.getElementById('mr-st-max').textContent=totalMax;
+  document.getElementById('mr-st-avg').textContent=avgPct!=='—'?avgPct+'%':'—';
+  document.getElementById('mr-st-high').textContent=highPct;
+  document.getElementById('mr-st-low').textContent=lowPct;
+
+  const rubHdrs=rubrics.map(r=>`
+    <th class="tc" title="${r.rubricName}${r.isCommon?' (Common)':' (Specific)'}">
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:52px">
+        <span>${r.rubricNo}. ${r.rubricName.length>13?r.rubricName.substring(0,12)+'…':r.rubricName}</span>
+        <span style="font-size:.6rem;opacity:.8;font-weight:400">${r.isCommon?'Common':'Specific'} | Max:${r.maxMark}</span>
+      </div>
+    </th>`).join('');
+
+  const bodyRows=stuMarks.map((s,i)=>{
+    const cells=s.rubricMarks.map(m=>m!==null?`<td class="tc mark-val">${m}</td>`:`<td class="tc"><span class="mark-ns">—</span></td>`).join('');
+    const totalCell=s.hasAny?`<td class="tc total-val">${s.totalMarked}/${s.totalMax}</td>`:`<td class="tc"><span class="mark-ns">—</span></td>`;
+    const pctCell=s.hasAny?`<td class="tc" style="font-weight:600;color:${getPctColor(parseFloat(s.pct))}">${s.pct}%</td>`:`<td class="tc"><span class="mark-ns">—</span></td>`;
+    const statusBadge=s.student.locked?`<span class="badge bg-red">Locked</span>`:s.hasAny?`<span class="badge bg-green">Done</span>`:`<span class="badge bg-gray">Pending</span>`;
+    return `<tr>
+      <td class="tc" style="font-weight:600;color:var(--muted)">${i+1}</td>
+      <td class="left" style="font-weight:700;white-space:nowrap">${s.student.rollNo}</td>
+      <td class="left" style="white-space:nowrap">${s.student.name}</td>
+      ${cells}${totalCell}${pctCell}
+      <td class="tc">${statusBadge}</td>
+    </tr>`;
+  }).join('');
+
+  const maxCells=rubrics.map(r=>`<td class="tc">${r.maxMark}</td>`).join('');
+
+  document.getElementById('mrOutput').innerHTML=`
+    <div class="mr-exp-header">
+      <div>
+        <div class="mr-exp-title">Experiment ${expObj.expNo}: ${expObj.expName}</div>
+        <div class="mr-exp-sub">Course: ${courseCode} &nbsp;|&nbsp; Year: ${year||'All'} &nbsp;|&nbsp; Section: ${section||'All'} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString()}</div>
+      </div>
+      <span class="badge bg-purple">${rubrics.length} Rubrics &nbsp;|&nbsp; Max: ${totalMax}</span>
+    </div>
+    <div class="mr-tbl-wrap">
+      <table class="mr-tbl">
+        <thead>
+          <tr>
+            <th class="tc" rowspan="2" style="min-width:38px">S.No</th>
+            <th class="left" rowspan="2" style="min-width:80px">Roll No</th>
+            <th class="left" rowspan="2" style="min-width:120px">Name of Student</th>
+            <th class="tc" colspan="${rubrics.length}">Rubrics</th>
+            <th class="tc" rowspan="2" style="min-width:68px">Total</th>
+            <th class="tc" rowspan="2" style="min-width:50px">%</th>
+            <th class="tc" rowspan="2" style="min-width:64px">Status</th>
+          </tr>
+          <tr>${rubHdrs}</tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="left" style="font-style:italic">Max Marks</td>
+            ${maxCells}
+            <td class="tc">${totalMax}</td>
+            <td class="tc">100%</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>`;
+}
+
+function getPctColor(pct){
+  if(pct>=85) return '#059669';
+  if(pct>=70) return '#1d4ed8';
+  if(pct>=50) return '#d97706';
+  return '#dc2626';
+}
+
+/* Mark Register — Excel */
+function mrDownloadExcel(){
+  const {students,rubrics,expObj,courseCode,stuMarks,year,section}=mrCache;
+  if(!students.length){toast('Load a register first','error');return;}
+  const wb=XLSX.utils.book_new();
+  const meta=[
+    [`Mark Register — Experiment ${expObj.expNo}: ${expObj.expName}`],
+    [`Course: ${courseCode} | Year: ${year||'All'} | Section: ${section||'All'}`],
+    [`Generated: ${new Date().toLocaleString()}`],[]
+  ];
+  const hdr1=['S.No','Roll No','Name of the Student',
+    ...rubrics.map(r=>`${r.rubricNo}. ${r.rubricName} (Max:${r.maxMark}${r.isCommon?' - Common':' - Specific'})`),
+    'Total','%','Status'
+  ];
+  const rows=[...meta,hdr1];
+  stuMarks.forEach((s,i)=>{
+    rows.push([i+1,s.student.rollNo,s.student.name,...s.rubricMarks.map(m=>m!==null?m:''),
+      s.hasAny?s.totalMarked:'',s.hasAny?s.pct+'%':'',
+      s.student.locked?'Locked':s.hasAny?'Done':'Pending']);
+  });
+  rows.push(['','','Max Marks',...rubrics.map(r=>r.maxMark),rubrics.reduce((a,r)=>a+Number(r.maxMark||0),0),'100%','']);
+  const pcts=stuMarks.filter(s=>s.hasAny).map(s=>parseFloat(s.pct));
+  if(pcts.length){
+    rows.push([]);
+    rows.push(['','','Class Avg',...rubrics.map(()=>''),'',(pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(2)+'%','']);
+    rows.push(['','','Highest',...rubrics.map(()=>''),'',Math.max(...pcts).toFixed(1)+'%','']);
+    rows.push(['','','Lowest',...rubrics.map(()=>''),'',Math.min(...pcts).toFixed(1)+'%','']);
+  }
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:6},{wch:14},{wch:24},...rubrics.map(()=>({wch:18})),{wch:10},{wch:8},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws,`Exp${expObj.expNo} Register`);
+  XLSX.writeFile(wb,`LabMark_${courseCode}_Exp${expObj.expNo}_Register.xlsx`);
+  toast('Mark Register Excel downloaded!','success');
+}
+
+/* Mark Register — PDF */
+function mrDownloadPDF(){
+  const {students,rubrics,expObj,courseCode,stuMarks,year,section}=mrCache;
+  if(!students.length){toast('Load a register first','error');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const purple=[124,58,237];
+  function drawHeader(title){
+    doc.setFillColor(...purple);doc.rect(0,0,210,22,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,10,9);
+    doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text(`Course: ${courseCode} | Year: ${year||'All'} | Section: ${section||'All'} | ${new Date().toLocaleString()}`,10,16);
+    doc.setTextColor(0,0,0);
+  }
+  const totalMax=rubrics.reduce((a,r)=>a+Number(r.maxMark||0),0);
+  const title=`Mark Register — Experiment ${expObj.expNo}: ${expObj.expName}`;
+  drawHeader(title);
+  const head=[[
+    'S.No','Roll No','Name of the Student',
+    ...rubrics.map(r=>`${r.rubricNo}\n${r.rubricName}\n(Max:${r.maxMark})`),
+    'Total'
+  ]];
+  const body=stuMarks.map((s,i)=>[
+    i+1,s.student.rollNo,s.student.name,
+    ...s.rubricMarks.map(m=>m??'—'),
+    s.hasAny?`${s.totalMarked}/${s.totalMax}`:'—'
+  ]);
+  body.push(['','','Max Marks',...rubrics.map(r=>r.maxMark),totalMax]);
+  const pageWidth=210,margins=20;
+  const usedWidth=10+30+55+20;
+  const remaining=pageWidth-margins-usedWidth;
+  const rubW=rubrics.length>0?Math.floor(remaining/rubrics.length):18;
+  doc.autoTable({
+    startY:26,head,body,
+    styles:{fontSize:7,cellPadding:2,halign:'center',valign:'middle',overflow:'linebreak'},
+    headStyles:{fillColor:purple,textColor:255,fontStyle:'bold',fontSize:6,halign:'center',valign:'middle',minCellHeight:10,cellPadding:2.5},
+    columnStyles:{
+      0:{cellWidth:10},1:{cellWidth:30},2:{cellWidth:55,halign:'left'},
+      ...Object.fromEntries(rubrics.map((_,i)=>[3+i,{cellWidth:rubW}])),
+      [3+rubrics.length]:{cellWidth:20,fontStyle:'bold'}
+    },
+    alternateRowStyles:{fillColor:[252,245,255]},
+    didDrawPage:(data)=>{doc.setFontSize(7);doc.setTextColor(150);doc.text(`Page ${data.pageNumber}`,200,285);},
+    willDrawCell:(data)=>{if(data.row.index===stuMarks.length&&data.row.section==='body')doc.setFillColor(237,233,254);}
+  });
+  let finalY=doc.lastAutoTable.finalY+4;
+  const pcts=stuMarks.filter(s=>s.hasAny).map(s=>parseFloat(s.pct));
+  if(pcts.length){
+    if(finalY>270){doc.addPage('portrait');finalY=28;}
+    doc.setFillColor(248,244,255);doc.setDrawColor(...purple);doc.roundedRect(10,finalY,180,18,2,2,'FD');
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...purple);doc.text('Class Statistics',14,finalY+5);
+    doc.setFont('helvetica','normal');doc.setTextColor(60);
+    const avg=(pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(1);
+    const high=Math.max(...pcts).toFixed(1);const low=Math.min(...pcts).toFixed(1);
+    doc.text(`Students: ${students.length} | Entered: ${pcts.length} | Avg: ${avg}% | High: ${high}% | Low: ${low}%`,14,finalY+11);
+    finalY+=22;
+  }
+  let signY=finalY+15;
+  if(signY>260){doc.addPage('portrait');signY=250;}
+  doc.setFontSize(9);
+  doc.line(20,signY-3,80,signY-3);doc.text('Faculty In-Charge',50,signY,{align:'center'});
+  doc.line(130,signY-3,190,signY-3);doc.text('Head of the Department',160,signY,{align:'center'});
+  doc.save(`LabMark_${courseCode}_Exp${expObj.expNo}_Register.pdf`);
+  toast('Mark Register PDF downloaded!','success');
+}
+
+/* ===== REPORTS ===== */
+async function genReport(type,fmt){
+  const courseCode=document.getElementById('rCourse').value;
+  const year=document.getElementById('rYear').value;
+  const section=document.getElementById('rSection').value;
+  if(!courseCode){toast('Select a course first','error');return;}
+  toast('Generating…','info');
+  const res=await api({action:'getReport',courseCode,year,section});
+  if(!res.success){toast(res.message||'Error','error');return;}
+  const cr=await api({action:'getCourseByCode',courseCode});
+  const courseName=cr.success?cr.course.courseName:courseCode;
+  const title=`${courseCode} – ${courseName}`;
+  const sub=`Year:${year||'All'} | Section:${section||'All'}`;
+  if(fmt==='excel') buildXL(type,res.report,res.exps,title,sub,courseCode);
+  else buildPDF(type,res.report,res.exps,title,sub,courseCode);
+}
+
+function buildXL(type,report,exps,title,sub,code){
+  const wb=XLSX.utils.book_new();
+  if(type==='avg'||type==='full'){
+    const rows=[[title],[sub],[],['Roll No','Name','Course','Year','Sec','Total','Max Mark','Percentage','Exps Done','Status']];
+    report.forEach(s=>rows.push([s.rollNo,s.name,s.courseCode,s.year,s.section,s.grandTotal,s.grandMax,s.average+'%',`${s.completedExps}/${s.totalExps}`,s.locked?'Locked':'Open']));
+    rows.push([],[],[`Class Average: ${report.length?(report.reduce((a,s)=>a+parseFloat(s.average),0)/report.length).toFixed(2):0}%`]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Average Summary');
+  }
+  if(type==='exp'||type==='full'){
+    const hdr=['Roll No','Name',...exps.map(e=>`Exp ${e.expNo}`),'Grand Total','Grand Max','%'];
+    const rows=[hdr];
+    report.forEach(s=>rows.push([s.rollNo,s.name,...s.expSummary.map(e=>e.totalMarked||0),s.grandTotal,s.grandMax,s.average+'%']));
+    rows.push(['','Max',...exps.map((_,i)=>report[0]?.expSummary[i]?.totalMax||''),'','','']);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Experiment-wise');
+  }
+  if(type==='rubric'||type==='full'){
+    const rows=[['Roll No','Name','Exp No','Experiment Name','Rubric No','Rubric Name','Type','Mark','Max Mark']];
+    report.forEach(s=>s.expSummary.forEach(e=>e.rubricDetail.forEach(r=>rows.push([s.rollNo,s.name,e.expNo,e.expName,r.rubricNo,r.rubricName,r.isCommon?'Common':'Specific',r.mark===''?'-':r.mark,r.maxMark]))));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Rubric-wise');
+  }
+  if(type==='full'){
+    const hdr=['Roll No','Name',...exps.map(e=>`Exp ${e.expNo}`),'Total','Max','%','Status'];
+    const rows=[hdr];
+    report.forEach(s=>rows.push([s.rollNo,s.name,...s.expSummary.map(e=>e.totalMarked||0),s.grandTotal,s.grandMax,s.average+'%',s.locked?'Locked':'Open']));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Exp+Avg');
+  }
+  XLSX.writeFile(wb,`LabMark_${code}_${type}.xlsx`);
+  toast('Excel downloaded!','success');
+}
+
+function buildPDF(type,report,exps,title,sub,code){
+  const {jsPDF}=window.jspdf;
+  const isLandscape=type!=='avg';
+  const doc=new jsPDF({orientation:isLandscape?'landscape':'portrait'});
+  const purple=[124,58,237];
+  function addHeader(doc,t,s){
+    doc.setFontSize(13);doc.setTextColor(124,58,237);doc.text(t,14,16);
+    doc.setFontSize(8);doc.setTextColor(100);doc.text(s,14,23);doc.setTextColor(0);
+  }
+  addHeader(doc,title,sub);
+  let y=30;
+  if(type==='avg'||type==='full'){
+    if(type==='full'){doc.setFontSize(10);doc.text('Average Summary',14,y);y+=4;}
+    doc.autoTable({startY:y,head:[['Roll No','Name','Total','Max','%','Exps Done','Status']],body:report.map(s=>[s.rollNo,s.name,s.grandTotal,s.grandMax,s.average+'%',`${s.completedExps}/${s.totalExps}`,s.locked?'Locked':'Open']),styles:{fontSize:8},headStyles:{fillColor:purple}});
+    y=doc.lastAutoTable.finalY+12;
+  }
+  if(type==='exp'||type==='full'){
+    if(type==='full'){if(y>170){doc.addPage();y=16;}doc.setFontSize(10);doc.text('Experiment-wise Marks',14,y);y+=4;}
+    doc.autoTable({startY:y,head:[['Roll No','Name',...exps.map(e=>`Exp${e.expNo}`),'Total','%']],body:report.map(s=>[s.rollNo,s.name,...s.expSummary.map(e=>e.totalMarked||0),s.grandTotal,s.average+'%']),styles:{fontSize:7},headStyles:{fillColor:purple}});
+    y=doc.lastAutoTable.finalY+12;
+  }
+  if(type==='rubric'||type==='full'){
+    doc.addPage(isLandscape?'landscape':'portrait');
+    addHeader(doc,title+' — Rubric-wise',sub);
+    const rows=[];
+    report.forEach(s=>s.expSummary.forEach(e=>e.rubricDetail.forEach(r=>rows.push([s.rollNo,s.name,e.expNo,e.expName,r.rubricNo,r.rubricName,r.isCommon?'C':'S',r.mark===''?'-':r.mark,r.maxMark]))));
+    doc.autoTable({startY:28,head:[['Roll No','Name','Exp','Experiment','Rub#','Rubric','Type','Mark','Max']],body:rows,styles:{fontSize:7},headStyles:{fillColor:purple}});
+  }
+  doc.save(`LabMark_${code}_${type}.pdf`);
+  toast('PDF downloaded!','success');
+}
+
+function exportXL(){
+  const rows=[['#','Roll No','Name','Course','Year','Section','Total','Max','%','Status']];
+  students.forEach((s,i)=>{const{tot,max,pct}=getStudTotals(s.rollNo);rows.push([i+1,s.rollNo,s.name,s.courseCode,s.year,s.section,tot,max,pct+'%',s.locked?'Locked':'Open']);});
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Students');
+  XLSX.writeFile(wb,'Students_Overview.xlsx');
+  toast('Excel downloaded!','success');
+}
+
+function exportPDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFontSize(13);doc.setTextColor(124,58,237);doc.text('Student Mark Overview',14,16);
+  doc.setFontSize(8);doc.setTextColor(100);doc.text(`Generated: ${new Date().toLocaleString()}`,14,23);doc.setTextColor(0);
+  doc.autoTable({startY:28,head:[['#','Roll No','Name','Course','Y/S','Total','Max','%','Status']],body:students.map((s,i)=>{const{tot,max,pct}=getStudTotals(s.rollNo);return[i+1,s.rollNo,s.name,s.courseCode,`${s.year}/${s.section}`,tot,max,pct+'%',s.locked?'Locked':'Open'];}),styles:{fontSize:8},headStyles:{fillColor:[124,58,237]}});
+  doc.save('Students_Overview.pdf');
+  toast('PDF downloaded!','success');
+}
+
+/* ===== ACTIVITY ===== */
+async function loadActivity(){
+  document.getElementById('actBody').innerHTML='<tr><td colspan="4" class="loading"><div class="spin"></div> Loading…</td></tr>';
+  const res=await api({action:'getActivityLog'});
+  const logs=res.logs||[];
+  if(!logs.length){document.getElementById('actBody').innerHTML='<tr><td colspan="4" class="loading">No activity recorded</td></tr>';return;}
+  document.getElementById('actBody').innerHTML=logs.slice(0,100).map(l=>`<tr><td style="font-size:.74rem;white-space:nowrap">${l.timestamp}</td><td><strong>${l.user}</strong></td><td><span class="badge bg-purple">${l.action}</span></td><td style="font-size:.78rem">${l.detail}</td></tr>`).join('');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LabMark — Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Pink & Purple Theme */
+  --primary:    #d946ef;     /* Vibrant purple/magenta */
+  --primary-dark: #a21caf;   /* Darker purple */
+  --secondary:  #ec4899;     /* Pink */
+  --accent:     #f472b6;     /* Light pink */
+  --purple-light: #f3e8ff;   /* Very light purple */
+  --pink-light:   #fce7f3;   /* Very light pink */
+  
+  /* Neutrals on white */
+  --ink:        #1f2937;
+  --ink2:       #374151;
+  --muted:      #6b7280;
+  --line:       #e5e7eb;
+  --bg:         #ffffff;
+  --bg-subtle:  #f9fafb;
+  --white:      #ffffff;
+  
+  /* Status colors */
+  --success:    #10b981;
+  --warn:       #f59e0b;
+  --danger:     #ef4444;
+  --done-bg:    #d1fae5;
+  --done-brd:   #6ee7b7;
+  --part-bg:    #fef3c7;
+  --part-brd:   #fcd34d;
+  
+  /* Borders & Shadows */
+  --r:          16px;
+  --r-sm:       10px;
+  --shadow:     0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:  0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.03);
+  --shadow-lg:  0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.03);
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle gradient background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(217, 70, 239, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.03) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 0 clamp(16px, 4vw, 24px);
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.nav-l { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+
+.nav-wordmark {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; flex-shrink: 0;
+}
+
+.nav-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+.nav-icon svg { 
+  width: 20px; height: 20px; 
+  stroke: #fff; fill: none; 
+  stroke-width: 2.5; 
+  stroke-linecap: round; 
+  stroke-linejoin: round; 
+}
+
+.nav-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem; font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.nav-divider {
+  width: 1px; height: 24px;
+  background: rgba(255,255,255,0.2);
+  flex-shrink: 0;
+  display: none;
+}
+
+.nav-user {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.85);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 180px;
+  display: none;
+}
+
+.lock-badge {
+  display: none;
+  align-items: center; gap: 6px;
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.7rem; font-weight: 600;
+  color: rgba(255,255,255,0.95);
+  white-space: nowrap;
+}
+
+.nav-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.btn-nav {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  color: rgba(255,255,255,0.95);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.8rem; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-nav:hover { background: rgba(255,255,255,0.2); color: #fff; transform: translateY(-1px); }
+.btn-nav:active { transform: translateY(0); }
+.btn-nav svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+
+/* ── MAIN ── */
+main {
+  position: relative; z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 32px) clamp(16px, 4vw, 24px) 80px;
+}
+
+/* ── LOCKED BANNER ── */
+.locked-banner {
+  display: none;
+  align-items: center; gap: 12px;
+  background: #fee2e2;
+  border: 1.5px solid #fca5a5;
+  border-radius: var(--r);
+  padding: 14px 18px;
+  color: var(--danger);
+  font-size: 0.875rem; font-weight: 500;
+  margin-bottom: 20px;
+}
+
+/* ── WELCOME CARD ── */
+.welcome {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  border-radius: 20px;
+  padding: clamp(24px, 5vw, 32px);
+  margin-bottom: 24px;
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.welcome::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+  top: -200px; right: -100px;
+  pointer-events: none;
+}
+
+.welcome-l { position: relative; z-index: 1; }
+
+.welcome-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 8px;
+}
+
+.welcome-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.welcome-meta {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+
+.meta-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  color: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+}
+
+.welcome-r {
+  position: relative; z-index: 1;
+  text-align: center;
+  background: rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.overall-pct {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.overall-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+/* ── STATS ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: all 0.3s;
+  animation: fadeUp 0.4s ease both;
+}
+
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent);
+}
+
+.stat-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.stat-val {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.75rem, 5vw, 2rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+/* ── COURSE CARD ── */
+.course-card {
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.course-head {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  padding: clamp(20px, 4vw, 28px);
+  display: flex; 
+  flex-direction: column;
+  gap: 16px;
+  position: relative; overflow: hidden;
+}
+
+.course-head::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+  top: -150px; right: -80px; pointer-events: none;
+}
+
+.course-info {
+  position: relative;
+  z-index: 1;
+}
+
+.course-code {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 4vw, 1.75rem);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.course-name {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.85);
+  margin-top: 6px;
+}
+
+.course-badges { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 8px; 
+  position: relative; 
+  z-index: 1; 
+}
+
+.cbadge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 6px 14px;
+  color: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+}
+
+/* ── EXP GRID ── */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  padding: clamp(16px, 4vw, 24px);
+}
+
+/* ── EXP CARD ── */
+.exp-card {
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  padding: 18px;
+  cursor: pointer;
+  background: var(--white);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.exp-card:hover { 
+  border-color: var(--primary); 
+  transform: translateY(-3px); 
+  box-shadow: 0 12px 24px rgba(217, 70, 239, 0.15);
+}
+
+.exp-card:active { transform: translateY(-1px); }
+
+.exp-card.done    { border-color: var(--done-brd); background: var(--done-bg); }
+.exp-card.partial { border-color: var(--part-brd); background: var(--part-bg); }
+
+.exp-no {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem; 
+  font-weight: 600;
+  letter-spacing: 0.1em; 
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.exp-card.done .exp-no { 
+  background: var(--success);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.exp-card.partial .exp-no { 
+  background: var(--warn);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.exp-name {
+  font-size: 0.95rem; 
+  font-weight: 600;
+  color: var(--ink2); 
+  line-height: 1.5;
+  margin-bottom: 14px;
+  min-height: 3em;
+}
+
+.exp-foot {
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.exp-score {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem; 
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.exp-badge {
+  font-size: 0.7rem; 
+  font-weight: 600;
+  padding: 4px 10px; 
+  border-radius: 20px;
+}
+
+.badge-done    { background: #a7f3d0; color: #065f46; }
+.badge-partial { background: #fde68a; color: #92400e; }
+.badge-pending { background: var(--purple-light); color: var(--primary-dark); }
+
+.mini-prog { 
+  height: 6px; 
+  border-radius: 3px; 
+  background: var(--line); 
+  overflow: hidden; 
+}
+
+.mini-prog-fill { 
+  height: 100%; 
+  border-radius: 3px; 
+  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.exp-card.done .mini-prog-fill { 
+  background: var(--success); 
+}
+
+.exp-card.partial .mini-prog-fill { 
+  background: var(--warn); 
+}
+
+/* ── LOADING ── */
+.loading {
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  gap: 12px; 
+  padding: 60px 20px;
+  color: var(--muted); 
+  font-size: 0.95rem;
+}
+
+.spin {
+  width: 20px; 
+  height: 20px;
+  border: 3px solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MODAL OVERLAY ── */
+.overlay {
+  position: fixed; 
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex; 
+  align-items: flex-end;
+  padding: 0;
+  opacity: 0; 
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.overlay.open { 
+  opacity: 1; 
+  pointer-events: all; 
+}
+
+/* Mobile-first: bottom sheet */
+.modal {
+  background: var(--white);
+  width: 100%;
+  max-height: 90vh;
+  border-radius: 24px 24px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.overlay.open .modal { 
+  transform: translateY(0); 
+}
+
+/* Pull indicator */
+.modal-pull {
+  width: 48px; 
+  height: 5px;
+  background: var(--line);
+  border-radius: 3px;
+  margin: 14px auto 0;
+}
+
+/* Sticky header */
+.modal-head {
+  position: sticky; 
+  top: 0; 
+  z-index: 2;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  padding: 18px 20px 20px;
+  display: flex; 
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.modal-head-text { 
+  flex: 1; 
+  min-width: 0; 
+}
+
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; 
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.modal-sub { 
+  font-size: 0.8rem; 
+  color: rgba(255,255,255,0.8); 
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.btn-close {
+  width: 36px; 
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 1.1rem;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  cursor: pointer; 
+  flex-shrink: 0;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-close:hover { 
+  background: rgba(255,255,255,0.25); 
+  transform: scale(1.05);
+}
+
+.modal-actions { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  flex-wrap: wrap;
+}
+
+.btn-modal-action {
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  color: rgba(255,255,255,0.95);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.75rem; 
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-modal-action:hover { 
+  background: rgba(255,255,255,0.25); 
+  transform: translateY(-1px);
+}
+
+/* ── MODAL BODY ── */
+.modal-body { 
+  padding: clamp(20px, 5vw, 28px); 
+}
+
+/* Rubric groups */
+.rubric-group-label {
+  display: flex; 
+  align-items: center; 
+  gap: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem; 
+  font-weight: 600;
+  letter-spacing: 0.1em; 
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 24px 0 14px;
+}
+
+.tag-specific { 
+  background: var(--purple-light); 
+  color: var(--primary-dark); 
+  border-radius: 20px; 
+  padding: 3px 10px; 
+  font-size: 0.65rem; 
+}
+
+.tag-common { 
+  background: var(--pink-light); 
+  color: #be185d; 
+  border-radius: 20px; 
+  padding: 3px 10px; 
+  font-size: 0.65rem; 
+}
+
+/* Rubric row */
+.rubric-row {
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--bg-subtle);
+  transition: all 0.2s;
+}
+
+.rubric-row:focus-within { 
+  border-color: var(--primary); 
+  background: var(--purple-light); 
+  box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.1);
+}
+
+.rubric-top {
+  display: flex; 
+  align-items: flex-start; 
+  justify-content: space-between; 
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rubric-name { 
+  font-size: 0.9rem; 
+  font-weight: 600; 
+  color: var(--ink2); 
+  flex: 1; 
+  line-height: 1.5; 
+}
+
+.common-tag {
+  font-size: 0.65rem; 
+  font-weight: 600;
+  background: var(--pink-light); 
+  color: #be185d;
+  border-radius: 20px; 
+  padding: 3px 10px;
+  white-space: nowrap; 
+  flex-shrink: 0;
+}
+
+/* Mark input row */
+.mark-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+  flex-wrap: wrap;
+}
+
+.mark-input {
+  width: 80px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.1rem; 
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  outline: none;
+  transition: all 0.2s;
+  background-color: var(--white);
+  -webkit-appearance: none;
+}
+
+.mark-input:focus { 
+  border-color: var(--primary); 
+  box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.15); 
+}
+
+.mark-input:disabled { 
+  background: var(--bg-subtle); 
+  color: var(--muted); 
+  cursor: not-allowed;
+  -webkit-text-fill-color: var(--muted);
+}
+
+.mark-bar-wrap { 
+  flex: 1; 
+  min-width: 120px;
+}
+
+.mark-bar { 
+  height: 6px; 
+  border-radius: 3px; 
+  background: var(--line); 
+  overflow: hidden; 
+}
+
+.mark-bar-fill { 
+  height: 100%; 
+  border-radius: 3px; 
+  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+  transition: width 0.35s;
+}
+
+.mark-pct { 
+  font-family: 'IBM Plex Mono', monospace; 
+  font-size: 0.7rem; 
+  color: var(--muted); 
+  margin-top: 4px; 
+}
+
+.mark-max { 
+  font-family: 'IBM Plex Mono', monospace; 
+  font-size: 0.85rem; 
+  color: var(--muted); 
+  white-space: nowrap; 
+}
+
+/* Total */
+.total-section {
+  border-top: 2px solid var(--line);
+  margin-top: 24px; 
+  padding-top: 20px;
+}
+
+.total-row { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 12px; 
+}
+
+.total-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem; 
+  letter-spacing: 0.1em; 
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.total-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem; 
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.total-bar { 
+  height: 8px; 
+  border-radius: 4px; 
+  background: var(--line); 
+  overflow: hidden; 
+}
+
+.total-bar-fill { 
+  height: 100%; 
+  border-radius: 4px; 
+  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+  transition: width 0.5s;
+}
+
+/* Save button */
+.btn-save {
+  width: 100%;
+  padding: 16px;
+  margin-top: 20px;
+  border-radius: var(--r);
+  border: none; 
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: #fff;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 1rem; 
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(217, 70, 239, 0.3);
+  transition: all 0.25s;
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-save:hover:not(:disabled) { 
+  transform: translateY(-2px); 
+  box-shadow: 0 6px 20px rgba(217, 70, 239, 0.4);
+}
+
+.btn-save:active:not(:disabled) { 
+  transform: translateY(0); 
+}
+
+.btn-save:disabled { 
+  opacity: 0.6; 
+  cursor: not-allowed; 
+}
+
+.btn-spin { 
+  width: 18px; 
+  height: 18px; 
+  border: 2.5px solid rgba(255,255,255,0.3); 
+  border-top-color: #fff; 
+  border-radius: 50%; 
+  animation: spin 0.7s linear infinite; 
+}
+
+.locked-notice {
+  text-align: center; 
+  padding: 16px;
+  background: #fee2e2;
+  border: 2px solid #fca5a5;
+  border-radius: var(--r);
+  color: var(--danger); 
+  font-size: 0.9rem; 
+  font-weight: 500;
+  margin-top: 20px;
+}
+
+/* History */
+.history-list { 
+  display: none; 
+  padding: 0 clamp(20px, 5vw, 28px) 20px; 
+}
+
+.history-list.open { 
+  display: block; 
+}
+
+.history-header {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem; 
+  letter-spacing: 0.1em; 
+  text-transform: uppercase;
+  color: var(--muted); 
+  margin-bottom: 12px;
+}
+
+.history-item {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem; 
+  color: var(--ink2);
+  line-height: 1.4;
+}
+
+.history-item:last-child { 
+  border-bottom: none; 
+}
+
+.history-ts { 
+  font-family: 'IBM Plex Mono', monospace; 
+  font-size: 0.7rem; 
+  color: var(--muted); 
+  white-space: nowrap;
+}
+
+/* ── PASSWORD MODAL ── */
+.modal-sm {
+  background: var(--white);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 24px 36px;
+  overflow-y: auto;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+
+.overlay.open .modal-sm { 
+  transform: translateY(0); 
+}
+
+.pw-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; 
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+}
+
+.field { 
+  margin-bottom: 16px; 
+}
+
+.field label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem; 
+  font-weight: 600;
+  letter-spacing: 0.1em; 
+  text-transform: uppercase;
+  color: var(--muted); 
+  margin-bottom: 8px;
+}
+
+input[type=password], 
+input[type=text] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.95rem; 
+  color: var(--ink);
+  outline: none;
+  transition: all 0.2s;
+  -webkit-appearance: none;
+  background: var(--white);
+}
+
+input:focus { 
+  border-color: var(--primary); 
+  box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.1); 
+}
+
+.btn-cancel {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line);
+  background: transparent;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.9rem; 
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer; 
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-cancel:hover { 
+  border-color: var(--primary); 
+  color: var(--primary); 
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px; 
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 24px;
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem; 
+  font-weight: 500;
+  display: flex; 
+  align-items: center; 
+  gap: 12px;
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  z-index: 999;
+  max-width: calc(100vw - 40px);
+  border: 2px solid var(--line);
+}
+
+.toast.show { 
+  transform: translateX(-50%) translateY(0); 
+}
+
+.toast.error   { border-left: 4px solid var(--danger); color: var(--danger); }
+.toast.success { border-left: 4px solid var(--success); color: var(--success); }
+.toast.info    { border-left: 4px solid var(--primary); color: var(--primary); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Stagger stats */
+.stat:nth-child(1) { animation-delay: 0.05s; }
+.stat:nth-child(2) { animation-delay: 0.10s; }
+.stat:nth-child(3) { animation-delay: 0.15s; }
+.stat:nth-child(4) { animation-delay: 0.20s; }
+
+/* ──────────────────────────────────────────
+   RESPONSIVE BREAKPOINTS
+────────────────────────────────────────── */
+
+/* Tablet and up */
+@media (min-width: 768px) {
+  .nav-divider { display: block; }
+  .nav-user { display: block; }
+  
+  .welcome {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .welcome-r {
+    text-align: right;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .course-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .modal-head {
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  .modal-head-top {
+    flex: 1;
+  }
+  
+  .modal-actions {
+    order: 2;
+  }
+}
+
+/* Desktop: center modal */
+@media (min-width: 640px) {
+  .overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  
+  .modal {
+    max-width: 680px;
+    border-radius: 24px;
+    max-height: 85vh;
+  }
+  
+  .modal-pull { display: none; }
+  
+  .modal-sm {
+    border-radius: 24px;
+    padding: 32px;
+  }
+}
+
+/* Large screens */
+@media (min-width: 1024px) {
+  .exp-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  nav {
+    height: 56px;
+  }
+  
+  .nav-brand {
+    font-size: 1.1rem;
+  }
+  
+  .btn-nav span {
+    display: none;
+  }
+  
+  .btn-nav {
+    padding: 8px 10px;
+  }
+  
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .stat {
+    padding: 16px;
+  }
+  
+  .exp-grid {
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .exp-card {
+    padding: 14px;
+  }
+  
+  .exp-name {
+    font-size: 0.875rem;
+    min-height: auto;
+  }
+  
+  .mark-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .mark-input {
+    width: 100%;
+  }
+  
+  .mark-bar-wrap {
+    width: 100%;
+  }
+  
+  .mark-max {
+    text-align: right;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  main {
+    padding: 16px 12px 70px;
+  }
+  
+  .exp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-l">
+    <a class="nav-wordmark" href="#">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <span class="nav-brand">LabMark</span>
+    </a>
+    <div class="nav-divider"></div>
+    <div class="nav-user" id="navUser">—</div>
+    <div class="lock-badge" id="lockBadge">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Locked
+    </div>
+  </div>
+  <div class="nav-r">
+    <button class="btn-nav" onclick="openPwModal()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Password</span>
+    </button>
+    <button class="btn-nav" onclick="logout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Logout</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- Locked banner -->
+  <div class="locked-banner" id="lockedBanner">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Your marks have been locked by faculty. Contact your faculty member if changes are needed.
+  </div>
+
+  <!-- Welcome -->
+  <div class="welcome" id="welcomeCard">
+    <div class="welcome-l">
+      <div class="welcome-eyebrow">Student Dashboard</div>
+      <div class="welcome-name" id="welcomeName">Hello!</div>
+      <div class="welcome-meta" id="welcomeMeta"></div>
+    </div>
+    <div class="welcome-r">
+      <div class="overall-pct" id="overallPct">—</div>
+      <div class="overall-label">Overall Score</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Total Exps</div><div class="stat-val" id="stTotal">—</div></div>
+    <div class="stat"><div class="stat-lbl">Completed</div><div class="stat-val" id="stDone">—</div></div>
+    <div class="stat"><div class="stat-lbl">In Progress</div><div class="stat-val" id="stPartial">—</div></div>
+    <div class="stat"><div class="stat-lbl">Avg Score</div><div class="stat-val" id="stAvg">—</div></div>
+  </div>
+
+  <!-- Course area -->
+  <div id="courseArea">
+    <div class="loading"><div class="spin"></div> Loading course…</div>
+  </div>
+
+</main>
+
+<!-- ── MARK ENTRY MODAL ── -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-pull"></div>
+    <div class="modal-head">
+      <div class="modal-head-top">
+        <div class="modal-head-text">
+          <div class="modal-title" id="modalTitle">Experiment</div>
+          <div class="modal-sub" id="modalSub">Enter marks for each rubric</div>
+        </div>
+        <button class="btn-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-action" onclick="toggleHistory()">📋 History</button>
+        <button class="btn-modal-action" id="resetBtn" onclick="confirmReset()" style="display:none">🗑 Reset</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- ── CHANGE PASSWORD MODAL ── -->
+<div class="overlay" id="pwOverlay" onclick="if(event.target===this)closePwModal()">
+  <div class="modal-sm">
+    <div class="modal-pull"></div>
+    <div class="pw-title">Change Password</div>
+    <div class="field">
+      <label>Current Password</label>
+      <input type="password" id="pwOld" placeholder="Current password" autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label>New Password</label>
+      <input type="password" id="pwNew" placeholder="New password (min 6 chars)" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Confirm New Password</label>
+      <input type="password" id="pwConfirm" placeholder="Confirm new password" autocomplete="new-password">
+    </div>
+    <button class="btn-save" onclick="changePassword()">Update Password</button>
+    <button class="btn-cancel" onclick="closePwModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwDKQy6srmPWy0AcRyoafufFqICIxAlvZhJtLIs3vHlHfJ3H_Xv00sMNUNtoPZE1oaa5g/exec';
+
+let user, experiments = [], allMarks = [], rubricsByExp = {};
+let currentExpNo = '', currentRubrics = [];
+
+/* ── Helpers ── */
+async function api(payload) {
+  const r = await fetch(GAS_URL, {
+    method: 'POST', redirect: 'follow',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain' }
+  });
+  return r.json();
+}
+
+function toast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  const icon = type === 'error' ? '⚠ ' : type === 'success' ? '✓ ' : 'ℹ ';
+  t.textContent = icon + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function logout() { sessionStorage.clear(); location.href = 'index.html'; }
+
+/* ── Init ── */
+async function init() {
+  const s = sessionStorage.getItem('lm_user');
+  if (!s) { location.href = 'index.html'; return; }
+  user = JSON.parse(s);
+  if (user.role !== 'student') {
+    location.href = user.role === 'admin' ? 'admin.html' : 'faculty.html';
+    return;
+  }
+
+  // Nav
+  document.getElementById('navUser').textContent = `${user.rollNo} · ${user.name}`;
+
+  // Welcome
+  document.getElementById('welcomeName').textContent = `Hello, ${user.name.split(' ')[0]}! 👋`;
+  const meta = document.getElementById('welcomeMeta');
+  const pills = [user.rollNo, user.year && `Year ${user.year}`, user.section && `Section ${user.section}`].filter(Boolean);
+  meta.innerHTML = pills.map(p => `<span class="meta-pill">${p}</span>`).join('');
+  document.getElementById('welcomeCard').style.display = 'flex';
+
+  if (user.locked) {
+    document.getElementById('lockBadge').style.display = 'flex';
+    document.getElementById('lockedBanner').style.display = 'flex';
+  }
+
+  await loadAll();
+}
+
+async function loadAll() {
+  try {
+    const [courseRes, expRes, marksRes] = await Promise.all([
+      api({ action: 'getCourseByCode', courseCode: user.courseCode }),
+      api({ action: 'getExperiments',  courseCode: user.courseCode }),
+      api({ action: 'getMarks',        rollNo: user.rollNo, courseCode: user.courseCode })
+    ]);
+
+    if (!courseRes.success) {
+      document.getElementById('courseArea').innerHTML =
+        `<p style="color:var(--danger);padding:20px">Course not found: ${user.courseCode}</p>`;
+      return;
+    }
+
+    experiments = expRes.experiments || [];
+    allMarks    = marksRes.marks     || [];
+
+    await Promise.all(experiments.map(async ex => {
+      const r = await api({ action: 'getRubricsForExp', courseCode: user.courseCode, expNo: ex.expNo });
+      rubricsByExp[ex.expNo] = r.rubrics || [];
+    }));
+
+    renderCourse(courseRes.course);
+    updateStats();
+  } catch (e) {
+    document.getElementById('courseArea').innerHTML =
+      `<p style="color:var(--danger);padding:20px">Failed to load. Check GAS URL.</p>`;
+  }
+}
+
+/* ── State helpers ── */
+function getExpMarks(expNo)  { return allMarks.filter(m => String(m.expNo) === String(expNo)); }
+
+function getExpStatus(expNo) {
+  const rubs  = rubricsByExp[expNo] || [];
+  const marks = getExpMarks(expNo);
+  if (!rubs.length) return 'pending';
+  const entered = rubs.filter(r => marks.some(m => String(m.rubricNo) === String(r.rubricNo))).length;
+  if (entered === 0)           return 'pending';
+  if (entered === rubs.length) return 'done';
+  return 'partial';
+}
+
+function getExpScore(expNo) {
+  const marks = getExpMarks(expNo);
+  const rubs  = rubricsByExp[expNo] || [];
+  return {
+    total: marks.reduce((a, m) => a + m.mark, 0),
+    max:   rubs.reduce((a, r) => a + r.maxMark, 0)
+  };
+}
+
+/* ── Stats ── */
+function updateStats() {
+  const done    = experiments.filter(e => getExpStatus(e.expNo) === 'done').length;
+  const partial = experiments.filter(e => getExpStatus(e.expNo) === 'partial').length;
+  document.getElementById('stTotal').textContent   = experiments.length;
+  document.getElementById('stDone').textContent    = done;
+  document.getElementById('stPartial').textContent = partial;
+
+  const totalMark = allMarks.reduce((a, m) => a + m.mark, 0);
+  const totalMax  = allMarks.reduce((a, m) => a + m.maxMark, 0);
+  const pct = totalMax > 0 ? ((totalMark / totalMax) * 100).toFixed(1) : '0.0';
+  document.getElementById('stAvg').textContent     = pct + '%';
+  document.getElementById('overallPct').textContent = pct + '%';
+  refreshExpCards();
+}
+
+/* ── Render ── */
+function renderCourse(course) {
+  const expCards = experiments.map(exp => {
+    const st  = getExpStatus(exp.expNo);
+    const sc  = getExpScore(exp.expNo);
+    const pct = sc.max > 0 ? Math.round((sc.total / sc.max) * 100) : 0;
+    const badge =
+      st === 'done'    ? `<span class="exp-badge badge-done">✓ Done</span>` :
+      st === 'partial' ? `<span class="exp-badge badge-partial">~ Partial</span>` :
+                         `<span class="exp-badge badge-pending">○ Pending</span>`;
+    return `
+      <div class="exp-card ${st}" id="ec-${exp.expNo}"
+           onclick="openModal('${exp.expNo}','${exp.expName.replace(/'/g,"\\'")}')">
+        <div class="exp-no">Exp ${exp.expNo}</div>
+        <div class="exp-name">${exp.expName}</div>
+        <div class="exp-foot">
+          ${badge}
+          <span class="exp-score">${sc.total}/${sc.max}</span>
+        </div>
+        <div class="mini-prog"><div class="mini-prog-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('courseArea').innerHTML = `
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-info">
+          <div class="course-code">${course.courseCode}</div>
+          <div class="course-name">${course.courseName}</div>
+        </div>
+        <div class="course-badges">
+          <span class="cbadge">${experiments.length} Experiments</span>
+          ${course.department ? `<span class="cbadge">${course.department}</span>` : ''}
+          ${course.credits    ? `<span class="cbadge">${course.credits} Credits</span>` : ''}
+        </div>
+      </div>
+      <div class="exp-grid">${expCards || '<p style="color:var(--muted);padding:20px">No experiments found.</p>'}</div>
+    </div>`;
+}
+
+function refreshExpCards() {
+  experiments.forEach(exp => {
+    const card = document.getElementById(`ec-${exp.expNo}`);
+    if (!card) return;
+    const st  = getExpStatus(exp.expNo);
+    const sc  = getExpScore(exp.expNo);
+    const pct = sc.max > 0 ? Math.round((sc.total / sc.max) * 100) : 0;
+    card.className = `exp-card ${st}`;
+    const badge =
+      st === 'done'    ? `<span class="exp-badge badge-done">✓ Done</span>` :
+      st === 'partial' ? `<span class="exp-badge badge-partial">~ Partial</span>` :
+                         `<span class="exp-badge badge-pending">○ Pending</span>`;
+    card.querySelector('.exp-no').textContent   = `Exp ${exp.expNo}`;
+    card.querySelector('.exp-foot').innerHTML   = `${badge}<span class="exp-score">${sc.total}/${sc.max}</span>`;
+    card.querySelector('.mini-prog-fill').style.width = pct + '%';
+  });
+}
+
+/* ── Modal ── */
+async function openModal(expNo, expName) {
+  currentExpNo    = expNo;
+  currentRubrics  = rubricsByExp[expNo] || [];
+  if (!currentRubrics.length) { toast('No rubrics for this experiment.', 'error'); return; }
+
+  const existingMarks = getExpMarks(expNo);
+  const locked = user.locked;
+  const specific = currentRubrics.filter(r => !r.isCommon);
+  const common   = currentRubrics.filter(r =>  r.isCommon);
+
+  function buildRubricHTML(r) {
+    const found = existingMarks.find(m => String(m.rubricNo) === String(r.rubricNo));
+    const val   = found ? found.mark : '';
+    const pct   = found && r.maxMark ? Math.round((found.mark / r.maxMark) * 100) : 0;
+    return `
+      <div class="rubric-row" id="rr-${r.rubricNo}">
+        <div class="rubric-top">
+          <div class="rubric-name">${r.rubricNo}. ${r.rubricName}</div>
+          ${r.isCommon ? '<span class="common-tag">Common</span>' : ''}
+        </div>
+        <div class="mark-row">
+          <input class="mark-input" type="number" inputmode="decimal"
+            min="0" max="${r.maxMark}" value="${val}"
+            data-rno="${r.rubricNo}"
+            data-rname="${r.rubricName.replace(/"/g,'&quot;')}"
+            data-max="${r.maxMark}"
+            data-common="${r.isCommon || false}"
+            oninput="onMarkInput(this)" onblur="clamp(this)"
+            placeholder="0" ${locked ? 'disabled' : ''}>
+          <div class="mark-bar-wrap">
+            <div class="mark-bar"><div class="mark-bar-fill" id="mb-${r.rubricNo}" style="width:${pct}%"></div></div>
+            <div class="mark-pct" id="mp-${r.rubricNo}">${pct}%</div>
+          </div>
+          <span class="mark-max">/ ${r.maxMark}</span>
+        </div>
+      </div>`;
+  }
+
+  let html = '';
+  if (specific.length) {
+    html += `<div class="rubric-group-label">🎯 Experiment-specific <span class="tag-specific">${specific.length}</span></div>`;
+    html += specific.map(buildRubricHTML).join('');
+  }
+  if (common.length) {
+    html += `<div class="rubric-group-label">🔗 Common Rubrics <span class="tag-common">${common.length}</span></div>`;
+    html += common.map(buildRubricHTML).join('');
+  }
+
+  const totalMax     = currentRubrics.reduce((a, r) => a + r.maxMark, 0);
+  const totalCurrent = existingMarks.reduce((a, m) => a + m.mark, 0);
+  const totalPct     = totalMax > 0 ? Math.round((totalCurrent / totalMax) * 100) : 0;
+
+  html += `
+    <div class="total-section">
+      <div class="total-row">
+        <span class="total-label">Total Mark</span>
+        <span class="total-val" id="mTotal">${totalCurrent} / ${totalMax}</span>
+      </div>
+      <div class="total-bar"><div class="total-bar-fill" id="mTotalBar" style="width:${totalPct}%"></div></div>
+    </div>
+    ${!locked
+      ? `<button class="btn-save" id="saveBtn" onclick="saveAllMarks()">
+           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+           Save All Marks
+         </button>`
+      : '<div class="locked-notice">🔒 Marks are locked by faculty</div>'
+    }`;
+
+  document.getElementById('modalTitle').textContent = `Exp ${expNo}: ${expName}`;
+ // document.getElementById('modalSub').textContent   =
+   // `${currentRubrics.length} rubrics · ${specific.length} specific + ${common.length} common · Max: ${totalMax}`;
+  document.getElementById('modalBody').innerHTML     = html;
+  document.getElementById('resetBtn').style.display  = locked ? 'none' : 'inline-flex';
+  document.getElementById('historyList').innerHTML   = '';
+  document.getElementById('historyList').classList.remove('open');
+
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function onMarkInput(inp) {
+  const max = Number(inp.dataset.max);
+  const val = Math.min(Math.max(Number(inp.value) || 0, 0), max);
+  const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+  const bar  = document.getElementById('mb-' + inp.dataset.rno);
+  const pctEl = document.getElementById('mp-' + inp.dataset.rno);
+  if (bar)   bar.style.width  = pct + '%';
+  if (pctEl) pctEl.textContent = pct + '%';
+  recalcTotal();
+}
+
+function clamp(inp) {
+  const max = Number(inp.dataset.max);
+  if (Number(inp.value) > max)               { inp.value = max; toast(`Max is ${max}`, 'error'); onMarkInput(inp); }
+  if (Number(inp.value) < 0 || isNaN(Number(inp.value))) { inp.value = 0; onMarkInput(inp); }
+}
+
+function recalcTotal() {
+  const inputs = document.querySelectorAll('.mark-input');
+  let total = 0, max = 0;
+  inputs.forEach(i => { total += Math.min(Number(i.value) || 0, Number(i.dataset.max)); max += Number(i.dataset.max); });
+  document.getElementById('mTotal').textContent = `${total} / ${max}`;
+  const pct = max > 0 ? Math.round((total / max) * 100) : 0;
+  document.getElementById('mTotalBar').style.width = pct + '%';
+}
+
+async function saveAllMarks() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="btn-spin"></div> Saving…';
+
+  const inputs = document.querySelectorAll('.mark-input');
+  const entries = [];
+  inputs.forEach(inp => {
+    entries.push({
+      expNo:      currentExpNo,
+      rubricNo:   inp.dataset.rno,
+      rubricName: inp.dataset.rname,
+      mark:       Math.min(Number(inp.value) || 0, Number(inp.dataset.max)),
+      maxMark:    Number(inp.dataset.max),
+      isCommon:   inp.dataset.common === 'true'
+    });
+  });
+
+  try {
+    const res = await api({ action: 'saveMarks', rollNo: user.rollNo, name: user.name, courseCode: user.courseCode, entries });
+    if (!res.success) throw res.message;
+
+    entries.forEach(e => {
+      const idx = allMarks.findIndex(m => String(m.expNo) === String(e.expNo) && String(m.rubricNo) === String(e.rubricNo));
+      const entry = { ...e, rollNo: user.rollNo, name: user.name, courseCode: user.courseCode, timestamp: new Date().toISOString() };
+      if (idx >= 0) allMarks[idx] = entry; else allMarks.push(entry);
+    });
+
+    toast(res.message, 'success');
+    updateStats();
+  } catch (e) {
+    toast(typeof e === 'string' ? e : 'Save failed', 'error');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save All Marks`;
+}
+
+async function confirmReset() {
+  if (!confirm(`Reset all marks for Experiment ${currentExpNo}? This cannot be undone.`)) return;
+  try {
+    const res = await api({ action: 'deleteExpMarks', rollNo: user.rollNo, courseCode: user.courseCode, expNo: currentExpNo });
+    if (!res.success) throw res.message;
+    allMarks = allMarks.filter(m => String(m.expNo) !== String(currentExpNo));
+    toast('Marks reset.', 'info');
+    const exp = experiments.find(e => String(e.expNo) === String(currentExpNo));
+    closeModal(); updateStats();
+    if (exp) setTimeout(() => openModal(exp.expNo, exp.expName), 350);
+  } catch (e) { toast(typeof e === 'string' ? e : 'Reset failed', 'error'); }
+}
+
+function toggleHistory() {
+  const hl = document.getElementById('historyList');
+  if (hl.classList.contains('open')) { hl.classList.remove('open'); return; }
+
+  const expMarks = getExpMarks(currentExpNo);
+  if (!expMarks.length) {
+    hl.innerHTML = '<p style="color:var(--muted);font-size:.8rem;padding:8px 0">No mark history.</p>';
+    hl.classList.add('open'); return;
+  }
+
+  hl.innerHTML = `<div class="history-header">Mark Entry History</div>` +
+    expMarks.map(m => `
+      <div class="history-item">
+        <span>${m.rubricNo}. ${m.rubricName}: <strong>${m.mark}/${m.maxMark}</strong></span>
+        <span class="history-ts">${m.timestamp ? m.timestamp.substring(0,16) : '—'}</span>
+      </div>`).join('');
+  hl.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  updateStats();
+}
+
+/* ── Password ── */
+function openPwModal()  { document.getElementById('pwOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closePwModal() {
+  document.getElementById('pwOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  ['pwOld','pwNew','pwConfirm'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function changePassword() {
+  const old  = document.getElementById('pwOld').value.trim();
+  const nw   = document.getElementById('pwNew').value.trim();
+  const conf = document.getElementById('pwConfirm').value.trim();
+  if (!old || !nw || !conf)  { toast('Fill all fields', 'error'); return; }
+  if (nw !== conf)           { toast('Passwords do not match', 'error'); return; }
+  if (nw.length < 6)        { toast('Password must be at least 6 characters', 'error'); return; }
+
+  const res = await api({ action: 'changePassword', rollNo: user.rollNo, oldPassword: old, newPassword: nw });
+  if (res.success) { toast('Password changed!', 'success'); closePwModal(); }
+  else toast(res.message || 'Error', 'error');
+}
+
+/* ── Swipe to close modal on mobile ── */
+(function () {
+  let startY = 0;
+  const modal = document.getElementById('modal');
+
+  modal.addEventListener('touchstart', e => {
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  modal.addEventListener('touchmove', e => {
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 0 && modal.scrollTop === 0) {
+      modal.style.transform = `translateY(${dy}px)`;
+    }
+  }, { passive: true });
+
+  modal.addEventListener('touchend', e => {
+    const dy = e.changedTouches[0].clientY - startY;
+    modal.style.transform = '';
+    if (dy > 80) closeModal();
+  });
+})();
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LabMark — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#7c3aed;--pk:#ec4899;--grad:linear-gradient(135deg,#7c3aed,#ec4899);
+  --bg:#fdf4ff;--w:#fff;--txt:#1e1b4b;--muted:#6b7280;--brd:#ede9fe;
+  --success:#10b981;--danger:#ef4444;--warn:#f59e0b;
+  --nav-h:62px;--bottom-bar:64px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt)}
+
+/* NAV */
+nav{background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd);padding:0 16px;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(124,58,237,.07)}
+.nav-l{display:flex;align-items:center;gap:10px}
+.nav-logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.brand{font-family:'Sora',sans-serif;font-weight:700;font-size:1rem}
+.brand-sub{font-size:.7rem;color:var(--muted)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.chip{background:#f3e8ff;border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:500;color:var(--p);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.btn-sm{border:1.5px solid var(--brd);background:transparent;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.78rem;color:var(--muted);transition:all .2s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-sm:hover{border-color:var(--pk);color:var(--pk)}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:24px 20px;max-width:1200px;margin:0 auto}
+
+/* SIDEBAR */
+.sidebar{background:var(--w);border-radius:18px;border:1px solid var(--brd);overflow:hidden;position:sticky;top:calc(var(--nav-h) + 12px);height:fit-content;box-shadow:0 4px 18px rgba(124,58,237,.07)}
+.sb-head{background:var(--grad);padding:18px 20px;color:#fff}
+.sb-head h3{font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700}
+.sb-head p{font-size:.72rem;opacity:.8;margin-top:2px}
+.sb-nav{padding:10px}
+.sb-btn{width:100%;text-align:left;padding:9px 14px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:500;color:var(--txt);background:transparent;display:flex;align-items:center;gap:8px;margin-bottom:2px;transition:all .2s}
+.sb-btn:hover{background:#f3e8ff;color:var(--p)}
+.sb-btn.active{background:var(--grad);color:#fff;font-weight:600}
+.sb-sep{height:1px;background:var(--brd);margin:8px 0}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-top:1px solid var(--brd);height:var(--bottom-bar);box-shadow:0 -4px 20px rgba(124,58,237,.08)}
+.bn-scroll{display:flex;overflow-x:auto;height:100%;align-items:center;padding:0 8px;gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bn-scroll::-webkit-scrollbar{display:none}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;padding:6px 6px;border-radius:12px;border:none;background:transparent;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;gap:2px}
+.bn-item:active{transform:scale(.93)}
+.bn-item.active{background:#f3e8ff}
+.bn-emoji{font-size:1.15rem;line-height:1}
+.bn-label{font-size:.55rem;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.bn-item.active .bn-label{color:var(--p)}
+
+/* SECTIONS */
+.sec{display:none}.sec.active{display:block}
+.sec-card{background:var(--w);border-radius:18px;border:1px solid var(--brd);overflow:hidden;box-shadow:0 4px 18px rgba(124,58,237,.07);margin-bottom:18px}
+.sec-head{padding:14px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sec-title{font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.sec-body{padding:16px}
+
+/* DASHBOARD STATS */
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ds{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--brd)}
+.ds-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ds-val{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:700;margin-top:2px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* DIST */
+.dist-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.dist-card{border-radius:10px;padding:10px 6px;text-align:center;border:1px solid var(--brd)}
+.dist-num{font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:700}
+.dist-lbl{font-size:.65rem;color:var(--muted);margin-top:3px;font-weight:500;line-height:1.3}
+.dist-excellent{background:#d1fae5;border-color:#a7f3d0}.dist-excellent .dist-num{color:#059669}
+.dist-good{background:#dbeafe;border-color:#bfdbfe}.dist-good .dist-num{color:#1d4ed8}
+.dist-average{background:#fef3c7;border-color:#fde68a}.dist-average .dist-num{color:#d97706}
+.dist-poor{background:#fee2e2;border-color:#fecaca}.dist-poor .dist-num{color:#dc2626}
+.dist-ns{background:#f3f4f6;border-color:#e5e7eb}.dist-ns .dist-num{color:#6b7280}
+
+/* UPLOAD */
+.upload-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.up-card{border:2px dashed var(--brd);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--bg)}
+.up-card:hover{border-color:var(--p);background:#f5f0ff}
+.up-card input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.up-icon{font-size:1.6rem;margin-bottom:6px}
+.up-name{font-weight:700;font-size:.84rem}
+.up-desc{font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.up-status{margin-top:6px;font-size:.72rem;font-weight:600;color:var(--muted)}
+.up-status.ready{color:var(--success)}
+.up-status.error{color:var(--danger)}
+.btn-upload{width:100%;padding:12px;border-radius:10px;background:var(--grad);color:#fff;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-weight:700;font-size:.88rem;box-shadow:0 4px 16px rgba(124,58,237,.25);transition:all .2s;margin-top:16px}
+.btn-upload:hover:not(:disabled){transform:translateY(-1px)}
+.btn-upload:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* TEMPLATES */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tpl{border:1px solid var(--brd);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--w)}
+.tpl-info h4{font-size:.84rem;font-weight:700}
+.tpl-info p{font-size:.71rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.btn-dl{padding:7px 14px;border-radius:8px;background:#dcfce7;color:#16a34a;border:none;cursor:pointer;font-size:.76rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.btn-dl:hover{background:#16a34a;color:#fff}
+
+/* DATA TABS */
+.data-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.dt{padding:6px 12px;border-radius:8px;border:1.5px solid var(--brd);background:transparent;cursor:pointer;font-size:.78rem;font-weight:500;color:var(--muted);transition:all .2s;white-space:nowrap}
+.dt.active{background:var(--grad);color:#fff;border-color:transparent}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--brd);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:400px}
+th{background:#f8f4ff;padding:8px 12px;text-align:left;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--brd);white-space:nowrap}
+th.tc{text-align:center}
+td{padding:8px 12px;border-bottom:1px solid #f5f0ff;font-size:.81rem;vertical-align:middle}
+td.tc{text-align:center}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fdf8ff}
+
+/* FILTER ROW */
+.fr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#f8f4ff;border-radius:12px;padding:12px;margin-bottom:14px}
+.fg{display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1}
+.fl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+select{padding:8px 12px;border-radius:8px;border:1.5px solid var(--brd);font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--txt);background:#fff;outline:none;transition:border-color .2s;max-width:100%}
+select:focus{border-color:var(--p)}
+
+/* REPORT CARDS */
+.rpt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.rpt{border:1.5px solid var(--brd);border-radius:13px;padding:14px;background:var(--w);transition:all .2s}
+.rpt:hover{border-color:var(--p);box-shadow:0 4px 16px rgba(124,58,237,.1)}
+.rpt h4{font-size:.84rem;font-weight:700;margin-bottom:4px}
+.rpt p{font-size:.74rem;color:var(--muted);line-height:1.5}
+.rpt-btns{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.rb{padding:6px 13px;border-radius:7px;border:none;cursor:pointer;font-size:.74rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s}
+.rb-xl{background:#dcfce7;color:#16a34a}.rb-xl:hover{background:#16a34a;color:#fff}
+.rb-pdf{background:#fee2e2;color:#dc2626}.rb-pdf:hover{background:#dc2626;color:#fff}
+.rb-view{background:#ede9fe;color:var(--p)}.rb-view:hover{background:var(--p);color:#fff}
+
+/* USER FORM */
+.user-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.uf{display:flex;flex-direction:column;gap:4px}
+.uf label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.uf input,.uf select{padding:8px 12px;border-radius:8px;border:1.5px solid var(--brd);font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--txt);outline:none;transition:border-color .2s;background:#fff;width:100%}
+.uf input:focus,.uf select:focus{border-color:var(--p)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
+.bg-purple{background:#ede9fe;color:var(--p)}
+.bg-green{background:#d1fae5;color:#059669}
+.bg-red{background:#fee2e2;color:#dc2626}
+.bg-blue{background:#dbeafe;color:#1d4ed8}
+.bg-gray{background:#f3f4f6;color:#6b7280}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(80px);background:#fff;border-radius:12px;padding:11px 20px;box-shadow:0 8px 30px rgba(0,0,0,.12);font-size:.84rem;font-weight:500;display:flex;align-items:center;gap:8px;transition:transform .3s cubic-bezier(.16,1,.3,1);z-index:999;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{border-left:4px solid var(--danger);color:var(--danger)}
+.toast.success{border-left:4px solid var(--success);color:#059669}
+.toast.info{border-left:4px solid var(--p);color:var(--p)}
+
+/* HELPERS */
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--brd);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:24px;color:var(--muted);font-size:.84rem}
+.sec-label{font-family:'Sora',sans-serif;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+
+/* ===== MARK REGISTER SPECIFIC ===== */
+.mr-info-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mr-stat{background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:110px;flex:1}
+.mr-stat-lbl{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.mr-stat-val{font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Mark register table — tighter borders mimicking printed format */
+.mr-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:2px solid #c4b5fd}
+table.mr-tbl{width:100%;border-collapse:collapse;min-width:500px}
+table.mr-tbl th{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:8px 10px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:center;border:1px solid #9333ea;white-space:nowrap}
+table.mr-tbl th.left{text-align:left}
+table.mr-tbl td{padding:7px 10px;border:1px solid #ede9fe;font-size:.8rem;vertical-align:middle;text-align:center}
+table.mr-tbl td.left{text-align:left}
+table.mr-tbl tr:hover td{background:#fdf4ff}
+table.mr-tbl tfoot td{background:#f5f0ff;font-weight:700;font-size:.78rem;color:var(--p);border-top:2px solid #c4b5fd}
+.mr-exp-header{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(236,72,153,.08));border:1px solid #e9d5ff;border-radius:10px;padding:12px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.mr-exp-title{font-family:'Sora',sans-serif;font-size:.95rem;font-weight:700;color:var(--p)}
+.mr-exp-sub{font-size:.74rem;color:var(--muted);margin-top:2px}
+.mark-ns{color:#c4b5fd;font-size:.72rem;font-style:italic}
+.mark-val{font-weight:700;color:var(--txt)}
+.total-val{font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Print styles for mark register */
+@media print{
+  nav,.sidebar,.bottom-nav,.fr,.mr-info-bar,.sec-head .btn-sm,.mr-dl-btns,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .layout{display:block;padding:0;max-width:100%}
+  .sec-card{border:none;box-shadow:none;border-radius:0;margin-bottom:0}
+  .sec-body{padding:8px 0}
+  .mr-tbl-wrap{border:1px solid #000;border-radius:0;overflow:visible}
+  table.mr-tbl th{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.mr-tbl td,table.mr-tbl th{border:1px solid #aaa!important}
+  table.mr-tbl tfoot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mr-exp-header{background:#f5f5f5!important;border:1px solid #ccc;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mr-exp-title{color:#000!important}
+  .total-val,.mr-stat-val{-webkit-text-fill-color:#000!important;color:#000!important}
+  @page{size:landscape;margin:12mm}
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;padding:16px 14px}
+  .sidebar{display:none}
+  .bottom-nav{display:flex}
+  .layout > div:last-child{padding-bottom:calc(var(--bottom-bar) + 12px)}
+  .toast{bottom:calc(var(--bottom-bar) + 10px)}
+  .dash-stats{grid-template-columns:repeat(3,1fr)}
+  .dist-grid{grid-template-columns:repeat(5,1fr)}
+}
+@media(max-width:600px){
+  nav{padding:0 12px}
+  .chip{max-width:90px;font-size:.72rem;padding:4px 10px}
+  .btn-sm{padding:5px 10px;font-size:.74rem}
+  .brand{font-size:.92rem}
+  .brand-sub{font-size:.65rem}
+  .layout{padding:12px 10px}
+  .dash-stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .ds{padding:12px}
+  .ds-val{font-size:1.3rem}
+  .dist-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .dist-card{padding:8px 4px}
+  .dist-num{font-size:1.1rem}
+  .dist-lbl{font-size:.6rem}
+  .sec-card{border-radius:14px}
+  .sec-head{padding:12px 14px}
+  .sec-title{font-size:.84rem}
+  .sec-body{padding:12px}
+  .tpl-grid{grid-template-columns:1fr}
+  .tpl{flex-direction:row;align-items:center}
+  .upload-grid{grid-template-columns:repeat(2,1fr)}
+  .rpt-grid{grid-template-columns:1fr}
+  .user-form{grid-template-columns:1fr 1fr}
+  .fr{padding:10px;gap:8px}
+  select{font-size:.8rem;padding:7px 10px}
+  .data-tabs{gap:3px}
+  .dt{padding:5px 10px;font-size:.74rem}
+  th{padding:7px 10px;font-size:.67rem}
+  td{padding:7px 10px;font-size:.78rem}
+  .btn-upload{font-size:.84rem;padding:11px}
+  .bn-item{min-width:50px;padding:5px 4px}
+  .bn-emoji{font-size:1.05rem}
+  .bn-label{font-size:.52rem}
+  .mr-info-bar{gap:6px}
+  .mr-stat{padding:8px 10px;min-width:90px}
+  .mr-stat-val{font-size:1rem}
+  .fg{min-width:110px}
+}
+@media(max-width:380px){
+  .dash-stats{grid-template-columns:repeat(2,1fr)}
+  .dist-grid{grid-template-columns:repeat(2,1fr)}
+  .upload-grid{grid-template-columns:1fr}
+  .user-form{grid-template-columns:1fr}
+  .bn-item{min-width:44px}
+  .bn-label{display:none}
+  .bn-emoji{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav>
+  <div class="nav-l">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    </div>
+    <div>
+      <div class="brand">LabMark</div>
+      <div class="brand-sub">Admin Portal</div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <span class="chip" id="adminChip">Admin</span>
+    <button class="btn-sm" onclick="sessionStorage.removeItem('lm_user');location.href='index.html'">Logout</button>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bn-scroll">
+    <button class="bn-item active" onclick="showSec('dashboard')"><span class="bn-emoji">📊</span><span class="bn-label">Dashboard</span></button>
+    <button class="bn-item" onclick="showSec('upload')"><span class="bn-emoji">📤</span><span class="bn-label">Upload</span></button>
+    <button class="bn-item" onclick="showSec('templates')"><span class="bn-emoji">⬇️</span><span class="bn-label">Templates</span></button>
+    <button class="bn-item" onclick="showSec('dataview')"><span class="bn-emoji">👁</span><span class="bn-label">View DB</span></button>
+    <button class="bn-item" onclick="showSec('realtime')"><span class="bn-emoji">📡</span><span class="bn-label">Realtime</span></button>
+    <button class="bn-item" onclick="showSec('reports')"><span class="bn-emoji">📋</span><span class="bn-label">Reports</span></button>
+    <button class="bn-item" onclick="showSec('markregister')"><span class="bn-emoji">📝</span><span class="bn-label">Register</span></button>
+    <button class="bn-item" onclick="showSec('users')"><span class="bn-emoji">👤</span><span class="bn-label">Users</span></button>
+    <button class="bn-item" onclick="showSec('activity')"><span class="bn-emoji">🕐</span><span class="bn-label">Activity</span></button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR (desktop) -->
+  <div class="sidebar">
+    <div class="sb-head"><h3>⚙️ Admin Panel</h3><p>Full platform control</p></div>
+    <div class="sb-nav">
+      <button class="sb-btn active" onclick="showSec('dashboard')">📊 Dashboard</button>
+      <button class="sb-btn" onclick="showSec('upload')">📤 Upload DB</button>
+      <button class="sb-btn" onclick="showSec('templates')">⬇️ Templates</button>
+      <div class="sb-sep"></div>
+      <button class="sb-btn" onclick="showSec('dataview')">👁 View Data</button>
+      <button class="sb-btn" onclick="showSec('realtime')">📡 Realtime Marks</button>
+      <div class="sb-sep"></div>
+      <button class="sb-btn" onclick="showSec('reports')">📋 Reports</button>
+      <button class="sb-btn" onclick="showSec('markregister')">📝 Mark Register</button>
+      <button class="sb-btn" onclick="showSec('users')">👤 Manage Users</button>
+      <button class="sb-btn" onclick="showSec('activity')">🕐 Activity Log</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div>
+
+    <!-- DASHBOARD -->
+    <div id="secDashboard" class="sec active">
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">📊 Platform Dashboard</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="db-course" style="font-size:.78rem;padding:6px 10px"><option value="">All Courses</option></select>
+            <select id="db-year" style="font-size:.78rem;padding:6px 10px"><option value="">All Years</option></select>
+            <select id="db-section" style="font-size:.78rem;padding:6px 10px"><option value="">All Sections</option></select>
+            <button class="btn-sm" onclick="loadDashboard()">↻</button>
+          </div>
+        </div>
+        <div class="sec-body">
+          <div class="dash-stats">
+            <div class="ds"><div class="ds-lbl">Total Students</div><div class="ds-val" id="db-total">—</div></div>
+            <div class="ds"><div class="ds-lbl">Started Marks</div><div class="ds-val" id="db-started">—</div></div>
+            <div class="ds"><div class="ds-lbl">Locked</div><div class="ds-val" id="db-locked">—</div></div>
+            <div class="ds"><div class="ds-lbl">Total Entries</div><div class="ds-val" id="db-entries">—</div></div>
+            <div class="ds"><div class="ds-lbl">Class Avg</div><div class="ds-val" id="db-avg">—</div></div>
+            <div class="ds"><div class="ds-lbl">Rubric Marks</div><div class="ds-val" id="db-rubrics">—</div></div>
+          </div>
+          <div class="sec-label">Score Distribution</div>
+          <div class="dist-grid">
+            <div class="dist-card dist-excellent"><div class="dist-num" id="d-exc">0</div><div class="dist-lbl">Excellent ≥85%</div></div>
+            <div class="dist-card dist-good"><div class="dist-num" id="d-good">0</div><div class="dist-lbl">Good 70–84%</div></div>
+            <div class="dist-card dist-average"><div class="dist-num" id="d-avg">0</div><div class="dist-lbl">Avg 50–69%</div></div>
+            <div class="dist-card dist-poor"><div class="dist-num" id="d-poor">0</div><div class="dist-lbl">Poor &lt;50%</div></div>
+            <div class="dist-card dist-ns"><div class="dist-num" id="d-ns">0</div><div class="dist-lbl">Not Started</div></div>
+          </div>
+          <div style="margin-top:16px">
+            <div class="sec-label">🏆 Top 5 Students</div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>Score</th><th>%</th></tr></thead>
+                <tbody id="top5Body"><tr><td colspan="5" class="loading">Load dashboard to see top students</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="secUpload" class="sec">
+      <div class="sec-card">
+        <div class="sec-head"><span class="sec-title">📤 Upload Database Files</span></div>
+        <div class="sec-body">
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Upload Excel files to populate each database sheet. Row 1 must be headers.</p>
+          <div class="upload-grid" id="uploadGrid"></div>
+          <button class="btn-upload" id="upBtn" onclick="uploadAll()" disabled>📤 Upload to Google Sheets</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div id="secTemplates" class="sec">
+      <div class="sec-card">
+        <div class="sec-head"><span class="sec-title">⬇️ Download DB Templates</span></div>
+        <div class="sec-body">
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Download pre-formatted Excel templates. Fill your data and upload above. <strong>RubricsDB ExpNo = "ALL" creates common rubrics for all experiments.</strong></p>
+          <div class="tpl-grid">
+            <div class="tpl"><div class="tpl-info"><h4>👥 UserDB</h4><p>Student/Faculty/Admin credentials</p></div><button class="btn-dl" onclick="dlTpl('UserDB')">⬇ Excel</button></div>
+            <div class="tpl"><div class="tpl-info"><h4>📚 CourseDB</h4><p>Course codes, names, dept, credits</p></div><button class="btn-dl" onclick="dlTpl('CourseDB')">⬇ Excel</button></div>
+            <div class="tpl"><div class="tpl-info"><h4>🧪 ExperimentDB</h4><p>Experiments per course with desc</p></div><button class="btn-dl" onclick="dlTpl('ExperimentDB')">⬇ Excel</button></div>
+            <div class="tpl"><div class="tpl-info"><h4>📋 RubricsDB</h4><p>Rubrics per exp (use ALL for common)</p></div><button class="btn-dl" onclick="dlTpl('RubricsDB')">⬇ Excel</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA VIEW -->
+    <div id="secDataview" class="sec">
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">👁 View Database Sheets</span>
+          <button class="btn-sm" onclick="loadDataView()">↻ Refresh</button>
+        </div>
+        <div class="sec-body">
+          <div class="data-tabs">
+            <button class="dt active" onclick="viewDB('UserDB',this)">👥 UserDB</button>
+            <button class="dt" onclick="viewDB('CourseDB',this)">📚 CourseDB</button>
+            <button class="dt" onclick="viewDB('ExperimentDB',this)">🧪 ExpDB</button>
+            <button class="dt" onclick="viewDB('RubricsDB',this)">📋 RubricsDB</button>
+            <button class="dt" onclick="viewDB('MarkDB',this)">📝 MarkDB</button>
+            <button class="dt" onclick="viewDB('ActivityLog',this)">🕐 Log</button>
+          </div>
+          <div id="dbView" class="tbl-wrap"><div class="loading">Click a tab to load</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REALTIME -->
+    <div id="secRealtime" class="sec">
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">📡 Real-time Mark Tracker</span>
+          <button class="btn-sm" onclick="loadRealtime()">↻ Refresh</button>
+        </div>
+        <div class="sec-body">
+          <div class="fr">
+            <div class="fg"><span class="fl">Course</span><select id="rt-c"><option value="">All</option></select></div>
+            <div class="fg"><span class="fl">Year</span><select id="rt-y"><option value="">All</option></select></div>
+            <div class="fg"><span class="fl">Section</span><select id="rt-s"><option value="">All</option></select></div>
+            <button class="btn-upload" style="margin:0;width:auto;padding:9px 18px;align-self:flex-end" onclick="loadRealtime()">Load</button>
+          </div>
+          <div class="tbl-wrap"><div id="rtTable" class="loading">Click Load to view</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="secReports" class="sec">
+      <div class="sec-card">
+        <div class="sec-head"><span class="sec-title">📋 Generate Reports</span></div>
+        <div class="sec-body">
+          <div class="fr">
+            <div class="fg"><span class="fl">Course *</span><select id="rep-c"><option value="">Select Course</option></select></div>
+            <div class="fg"><span class="fl">Year</span><select id="rep-y"><option value="">All</option></select></div>
+            <div class="fg"><span class="fl">Section</span><select id="rep-s"><option value="">All</option></select></div>
+          </div>
+          <div class="rpt-grid">
+            <div class="rpt"><h4>📊 Average Summary</h4><p>Total avg per student in roll-no order with percentage and status.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genRep('avg','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genRep('avg','pdf')">⬇ PDF</button></div></div>
+            <div class="rpt"><h4>🧪 Experiment-wise</h4><p>Total marks per experiment per student with grand total.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genRep('exp','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genRep('exp','pdf')">⬇ PDF</button></div></div>
+            <div class="rpt"><h4>📝 Rubric-wise</h4><p>Per-rubric marks showing Common vs Specific for each experiment.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genRep('rubric','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genRep('rubric','pdf')">⬇ PDF</button></div></div>
+            <div class="rpt"><h4>📈 Comprehensive</h4><p>All reports combined. Multi-sheet Excel or full PDF document.</p><div class="rpt-btns"><button class="rb rb-xl" onclick="genRep('full','excel')">⬇ Excel</button><button class="rb rb-pdf" onclick="genRep('full','pdf')">⬇ PDF</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MARK REGISTER ===== -->
+    <div id="secMarkregister" class="sec">
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">📝 Mark Register</span>
+          <div class="mr-dl-btns" style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="rb rb-xl" onclick="mrDownloadExcel()">⬇ Excel</button>
+            <button class="rb rb-pdf" onclick="mrDownloadPDF()">⬇ PDF</button>
+            <button class="btn-sm" onclick="window.print()">🖨 Print</button>
+          </div>
+        </div>
+        <div class="sec-body">
+          <!-- Filter Row -->
+          <div class="fr">
+            <div class="fg">
+              <span class="fl">Course *</span>
+              <select id="mr-c" onchange="mrLoadExperiments()"><option value="">Select Course</option></select>
+            </div>
+            <div class="fg">
+              <span class="fl">Experiment *</span>
+              <select id="mr-e" disabled><option value="">Select Experiment</option></select>
+            </div>
+            <div class="fg">
+              <span class="fl">Year</span>
+              <select id="mr-y"><option value="">All</option></select>
+            </div>
+            <div class="fg">
+              <span class="fl">Section</span>
+              <select id="mr-s"><option value="">All</option></select>
+            </div>
+            <button class="btn-upload" style="margin:0;width:auto;padding:9px 20px;align-self:flex-end;font-size:.84rem" onclick="mrLoad()">Load Register</button>
+          </div>
+
+          <!-- Stats bar -->
+          <div class="mr-info-bar" id="mrInfoBar" style="display:none">
+            <div class="mr-stat"><span class="mr-stat-lbl">Students</span><span class="mr-stat-val" id="mr-st-total">0</span></div>
+            <div class="mr-stat"><span class="mr-stat-lbl">Marks Entered</span><span class="mr-stat-val" id="mr-st-entered">0</span></div>
+            <div class="mr-stat"><span class="mr-stat-lbl">Max Marks</span><span class="mr-stat-val" id="mr-st-max">0</span></div>
+            <div class="mr-stat"><span class="mr-stat-lbl">Class Avg</span><span class="mr-stat-val" id="mr-st-avg">—</span></div>
+            <div class="mr-stat"><span class="mr-stat-lbl">Highest</span><span class="mr-stat-val" id="mr-st-high">—</span></div>
+            <div class="mr-stat"><span class="mr-stat-lbl">Lowest</span><span class="mr-stat-val" id="mr-st-low">—</span></div>
+          </div>
+
+          <!-- Register Table -->
+          <div id="mrOutput">
+            <div class="loading" style="padding:40px">
+              Select a course and experiment, then click <strong>Load Register</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USER MANAGEMENT -->
+    <div id="secUsers" class="sec">
+      <div class="sec-card">
+        <div class="sec-head"><span class="sec-title">👤 Add New User</span></div>
+        <div class="sec-body">
+          <div class="user-form">
+            <div class="uf"><label>Roll No / ID *</label><input type="text" id="u-roll" placeholder="21CS001"></div>
+            <div class="uf"><label>Full Name *</label><input type="text" id="u-name" placeholder="Alice Smith"></div>
+            <div class="uf"><label>Password *</label><input type="text" id="u-pw" placeholder="Min 6 chars"></div>
+            <div class="uf"><label>Course Code</label><input type="text" id="u-course" placeholder="CS301"></div>
+            <div class="uf"><label>Year</label><input type="text" id="u-year" placeholder="3"></div>
+            <div class="uf"><label>Section</label><input type="text" id="u-sec" placeholder="A"></div>
+            <div class="uf"><label>Role</label><select id="u-role"><option value="student">Student</option><option value="faculty">Faculty</option><option value="admin">Admin</option></select></div>
+            <div class="uf"><label>Email</label><input type="text" id="u-email" placeholder="user@example.com"></div>
+          </div>
+          <button class="btn-upload" style="width:auto;padding:10px 24px" onclick="addUser()">➕ Add User</button>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">👥 All Users</span>
+          <button class="btn-sm" onclick="loadUsers()">↻ Refresh</button>
+        </div>
+        <div class="sec-body">
+          <div class="tbl-wrap"><div id="usersTable" class="loading">Click Refresh to load</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="secActivity" class="sec">
+      <div class="sec-card">
+        <div class="sec-head">
+          <span class="sec-title">🕐 Activity Log</span>
+          <button class="btn-sm" onclick="loadActivity()">↻ Refresh</button>
+        </div>
+        <div class="sec-body">
+          <div class="tbl-wrap"><div id="actTable" class="loading">Click Refresh</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwDKQy6srmPWy0AcRyoafufFqICIxAlvZhJtLIs3vHlHfJ3H_Xv00sMNUNtoPZE1oaa5g/exec';
+let user;
+const pending = {};
+
+// ===== Cached mark register data for download =====
+let mrCache = { students:[], rubrics:[], expObj:{}, courseCode:'', stuMarks:[] };
+
+async function api(p) {
+  const r = await fetch(GAS_URL, { method:'POST', redirect:'follow', body:JSON.stringify(p), headers:{'Content-Type':'text/plain'} });
+  return r.json();
+}
+
+function toast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='error'?'⚠ ':type==='success'?'✓ ':'ℹ ') + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+// ===== SECTION NAVIGATION =====
+// All section names including markregister
+const SEC_NAMES = ['dashboard','upload','templates','dataview','realtime','reports','markregister','users','activity'];
+
+function showSec(name) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  const id = 'sec' + name[0].toUpperCase() + name.slice(1);
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+  const idx = SEC_NAMES.indexOf(name);
+  if (idx >= 0) document.querySelectorAll('.sb-btn')[idx].classList.add('active');
+
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  if (idx >= 0) document.querySelectorAll('.bn-item')[idx].classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (name === 'dashboard')    loadDashboard();
+  if (name === 'dataview')     loadDataView();
+  if (name === 'activity')     loadActivity();
+  if (name === 'users')        loadUsers();
+}
+
+// ===== SCHEMAS =====
+const SCHEMAS = {
+  UserDB:{ icon:'👥', desc:'Credentials & role mapping',
+    cols:['Roll No','Name','Password','Course Code','Year','Section','Role','Locked','Email','Phone'],
+    sampleRows:[['21CS001','Alice Smith','alice123','CS301','3','A','student','FALSE','alice@example.com','9876543210'],
+                ['faculty1','Dr. Jane','fac@123','','','','faculty','FALSE','jane@college.edu',''],
+                ['admin','Admin','admin@123','','','','admin','FALSE','admin@college.edu','']]},
+  CourseDB:{ icon:'📚', desc:'Course code & name',
+    cols:['Course Code','Course Name','Department','Credits'],
+    sampleRows:[['CS301','Data Structures Lab','CSE','2'],['CS302','DBMS Lab','CSE','2'],['CS303','OS Lab','CSE','2']]},
+  ExperimentDB:{ icon:'🧪', desc:'Experiments per course',
+    cols:['Course Code','Exp No','Experiment Name','Description'],
+    sampleRows:[['CS301','1','Binary Search Tree','Implement BST with insert/delete/search'],
+                ['CS301','2','Sorting Algorithms','Implement merge sort and quick sort'],
+                ['CS301','3','Graph Traversal','BFS and DFS traversal']]},
+  RubricsDB:{ icon:'📋', desc:'Rubrics per exp (ALL = common)',
+    cols:['Course Code','Exp No','Rubric No','Rubric Name','Max Mark'],
+    sampleRows:[['CS301','ALL','1','Aim & Procedure',10],['CS301','ALL','2','Algorithm / Flowchart',10],
+                ['CS301','ALL','3','Viva Voce',15],['CS301','1','4','Code Quality',20],
+                ['CS301','1','5','Output Correctness',20],['CS301','2','4','Implementation Correctness',20],
+                ['CS301','2','5','Test Cases',20]]}
+};
+
+// ===== INIT =====
+async function init() {
+  const s = sessionStorage.getItem('lm_user');
+  if (!s) { location.href = 'index.html'; return; }
+  try { user = JSON.parse(s); } catch(e) { sessionStorage.removeItem('lm_user'); location.href='index.html'; return; }
+  if (user.role !== 'admin') { toast('Admin access required','error'); setTimeout(() => location.href='index.html', 1500); return; }
+  document.getElementById('adminChip').textContent = user.name || 'Admin';
+  buildUploadCards();
+
+  const [coursesRes, filtersRes] = await Promise.all([api({action:'getCourses'}), api({action:'getFilters'})]);
+  const courses = coursesRes.courses || [];
+  const f = filtersRes;
+
+  ['db-course','rt-c','rep-c','mr-c'].forEach(id => {
+    const el = document.getElementById(id);
+    courses.forEach(c => el.innerHTML += `<option value="${c.courseCode}">${c.courseCode} – ${c.courseName}</option>`);
+  });
+  ['db-year','rt-y','rep-y','mr-y'].forEach(id => {
+    const el = document.getElementById(id);
+    (f.years||[]).forEach(y => el.innerHTML += `<option>${y}</option>`);
+  });
+  ['db-section','rt-s','rep-s','mr-s'].forEach(id => {
+    const el = document.getElementById(id);
+    (f.sections||[]).forEach(sec => el.innerHTML += `<option>${sec}</option>`);
+  });
+
+  loadDashboard();
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  const courseCode = document.getElementById('db-course').value;
+  const year = document.getElementById('db-year').value;
+  const section = document.getElementById('db-section').value;
+  const res = await api({action:'getDashboardStats', courseCode, year, section});
+  if (!res.success) { toast(res.message||'Error','error'); return; }
+  document.getElementById('db-total').textContent = res.totalStudents;
+  document.getElementById('db-started').textContent = res.studentsWithMarks;
+  document.getElementById('db-locked').textContent = res.lockedCount;
+  document.getElementById('db-entries').textContent = res.totalEntries;
+  document.getElementById('db-avg').textContent = res.avgScore + '%';
+  document.getElementById('db-rubrics').textContent = res.totalEntries;
+  const d = res.dist || {};
+  document.getElementById('d-exc').textContent = d.excellent||0;
+  document.getElementById('d-good').textContent = d.good||0;
+  document.getElementById('d-avg').textContent = d.average||0;
+  document.getElementById('d-poor').textContent = d.poor||0;
+  document.getElementById('d-ns').textContent = d.notStarted||0;
+  const top = res.topStudents || [];
+  document.getElementById('top5Body').innerHTML = top.length
+    ? top.map((s,i) => `<tr><td style="font-weight:700;color:var(--p)">${i+1}</td><td>${s.rollNo}</td><td>${s.name}</td><td>${s.total}/${s.max}</td><td><strong>${s.pct}%</strong></td></tr>`).join('')
+    : '<tr><td colspan="5" class="loading">No data yet</td></tr>';
+}
+
+// ===== UPLOAD =====
+function buildUploadCards() {
+  document.getElementById('uploadGrid').innerHTML = Object.entries(SCHEMAS).map(([name,sc]) => `
+    <div class="up-card" id="upc-${name}">
+      <input type="file" accept=".xlsx,.xls,.csv" onchange="parseFile(event,'${name}')">
+      <div class="up-icon">${sc.icon}</div>
+      <div class="up-name">${name}</div>
+      <div class="up-desc">${sc.desc}</div>
+      <div class="up-status" id="ups-${name}">Tap to choose file</div>
+    </div>`).join('');
+}
+
+async function parseFile(e, name) {
+  const file = e.target.files[0]; if (!file) return;
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, {type:'array'});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''}).filter(r => r.some(c => c !== ''));
+  pending[name] = rows;
+  const st = document.getElementById(`ups-${name}`);
+  st.className = 'up-status ready'; st.textContent = `✓ ${rows.length-1} records ready`;
+  document.getElementById('upc-'+name).style.borderColor = 'var(--success)';
+  document.getElementById('upBtn').disabled = false;
+}
+
+async function uploadAll() {
+  const entries = Object.entries(pending);
+  if (!entries.length) { toast('No files selected','error'); return; }
+  const btn = document.getElementById('upBtn'); btn.disabled = true; btn.textContent = 'Uploading…';
+  for (const [name, rows] of entries) {
+    toast(`Uploading ${name}…`,'info');
+    const res = await api({action:'uploadDB', sheetName:name, rows});
+    const st = document.getElementById(`ups-${name}`);
+    if (res.success) { st.textContent = `✓ ${res.message}`; st.className = 'up-status ready'; delete pending[name]; }
+    else { st.textContent = `✗ ${res.message}`; st.className = 'up-status error'; }
+  }
+  toast('Upload complete!','success');
+  btn.textContent = '📤 Upload to Google Sheets';
+  btn.disabled = Object.keys(pending).length > 0;
+}
+
+// ===== TEMPLATES =====
+function dlTpl(name) {
+  const sc = SCHEMAS[name];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([sc.cols, ...sc.sampleRows]);
+  XLSX.utils.book_append_sheet(wb, ws, name);
+  XLSX.writeFile(wb, `${name}_Template.xlsx`);
+  toast(`${name} template downloaded!`,'success');
+}
+
+// ===== DATA VIEW =====
+let currentDB = 'UserDB';
+function loadDataView() { viewDB(currentDB, document.querySelector('.dt.active')); }
+async function viewDB(name, el) {
+  currentDB = name;
+  document.querySelectorAll('.dt').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('dbView').innerHTML = '<div class="loading"><div class="spin"></div> Loading…</div>';
+  const res = await api({action:'getDBData', sheetName:name});
+  if (!res.success) { document.getElementById('dbView').innerHTML = `<div class="loading" style="color:var(--danger)">${res.message}</div>`; return; }
+  const rows = res.rows;
+  if (!rows || rows.length < 2) { document.getElementById('dbView').innerHTML = '<div class="loading">No data found in ' + name + '</div>'; return; }
+  const head = rows[0].map(h => `<th>${h}</th>`).join('');
+  const body = rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+  document.getElementById('dbView').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// ===== REALTIME =====
+async function loadRealtime() {
+  const courseCode = document.getElementById('rt-c').value;
+  const year = document.getElementById('rt-y').value;
+  const section = document.getElementById('rt-s').value;
+  document.getElementById('rtTable').innerHTML = '<div class="loading"><div class="spin"></div> Loading…</div>';
+  const [stuRes, markRes] = await Promise.all([
+    api({action:'getStudents', courseCode, year, section}),
+    api({action:'getAllMarks', courseCode})
+  ]);
+  const stu = stuRes.students || [], marks = markRes.marks || [];
+  if (!stu.length) { document.getElementById('rtTable').innerHTML = '<div class="loading">No students found</div>'; return; }
+  const html = `<table><thead><tr><th>Roll No</th><th>Name</th><th>Course</th><th>Y/S</th><th>Entries</th><th>Total</th><th>Max</th><th>%</th><th>Last Entry</th><th>Status</th></tr></thead><tbody>` +
+    stu.map(s => {
+      const sm = marks.filter(m => String(m.rollNo) === String(s.rollNo));
+      const tot = sm.reduce((a,m) => a+m.mark, 0), max = sm.reduce((a,m) => a+m.maxMark, 0);
+      const pct = max > 0 ? ((tot/max)*100).toFixed(1) : '0.0';
+      const last = sm.length ? sm.sort((a,b) => b.timestamp.localeCompare(a.timestamp))[0].timestamp.substring(0,16) : '—';
+      return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}</td><td><span class="badge bg-purple">${s.courseCode}</span></td><td>${s.year}/${s.section}</td><td>${sm.length}</td><td>${tot}</td><td>${max}</td><td>${pct}%</td><td style="font-size:.74rem;color:var(--muted)">${last}</td><td><span class="badge ${s.locked?'bg-red':'bg-green'}">${s.locked?'🔒 Locked':'✓ Open'}</span></td></tr>`;
+    }).join('') + '</tbody></table>';
+  document.getElementById('rtTable').innerHTML = html;
+}
+
+// ===== REPORTS =====
+async function genRep(type, fmt) {
+  const courseCode = document.getElementById('rep-c').value;
+  const year = document.getElementById('rep-y').value;
+  const section = document.getElementById('rep-s').value;
+  if (!courseCode) { toast('Select a course','error'); return; }
+  toast('Generating report…','info');
+  const [repRes, courseRes] = await Promise.all([
+    api({action:'getReport', courseCode, year, section}),
+    api({action:'getCourseByCode', courseCode})
+  ]);
+  if (!repRes.success) { toast(repRes.message||'Error','error'); return; }
+  const courseName = courseRes.success ? courseRes.course.courseName : courseCode;
+  const title = `${courseCode} – ${courseName}`, sub = `Year:${year||'All'} | Section:${section||'All'}`;
+  if (fmt === 'excel') buildXL(type, repRes.report, repRes.exps, title, sub, courseCode);
+  else buildPDF(type, repRes.report, repRes.exps, title, sub, courseCode);
+}
+
+function buildXL(type, report, exps, title, sub, code) {
+  const wb = XLSX.utils.book_new();
+  const meta = [[title],[sub],[`Generated: ${new Date().toLocaleString()}`],[]];
+  if (type==='avg'||type==='full') {
+    const rows = [...meta, ['Roll No','Name','Course','Year','Sec','Total','Max','Percentage','Exps Done','Status']];
+    report.forEach(s => rows.push([s.rollNo,s.name,s.courseCode,s.year,s.section,s.grandTotal,s.grandMax,s.average+'%',`${s.completedExps}/${s.totalExps}`,s.locked?'Locked':'Open']));
+    rows.push([], ['','Class Average:', `${(report.reduce((a,s)=>a+parseFloat(s.average),0)/Math.max(report.length,1)).toFixed(2)}%`]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Average Summary');
+  }
+  if (type==='exp'||type==='full') {
+    const hdr = ['Roll No','Name',...exps.map(e=>`Exp ${e.expNo} (${e.expName.substring(0,15)})`),'Grand Total','Grand Max','%'];
+    const rows = [...meta, hdr];
+    report.forEach(s => rows.push([s.rollNo,s.name,...s.expSummary.map(e=>e.totalMarked||0),s.grandTotal,s.grandMax,s.average+'%']));
+    rows.push(['','Max Mark',...exps.map((_,i)=>report[0]?.expSummary[i]?.totalMax||'')]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Experiment-wise');
+  }
+  if (type==='rubric'||type==='full') {
+    const rows = [...meta, ['Roll No','Name','Exp No','Experiment Name','Rubric No','Rubric Name','Type','Mark','Max Mark']];
+    report.forEach(s => s.expSummary.forEach(e => e.rubricDetail.forEach(r => rows.push([s.rollNo,s.name,e.expNo,e.expName,r.rubricNo,r.rubricName,r.isCommon?'Common':'Specific',r.mark===''?'-':r.mark,r.maxMark]))));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Rubric-wise');
+  }
+  XLSX.writeFile(wb, `LabMark_${code}_${type}.xlsx`);
+  toast('Excel downloaded!','success');
+}
+
+function buildPDF(type, report, exps, title, sub, code) {
+  const {jsPDF} = window.jspdf; const purple = [124,58,237];
+  const doc = new jsPDF({orientation:'landscape'});
+  function hdr(t,s) { doc.setFontSize(12);doc.setTextColor(...purple);doc.text(t,14,15);doc.setFontSize(8);doc.setTextColor(100);doc.text(s+` | ${new Date().toLocaleString()}`,14,21);doc.setTextColor(0); }
+  hdr(title, sub); let y = 27;
+  if (type==='avg'||type==='full') {
+    if (type==='full') { doc.setFontSize(9);doc.setTextColor(60);doc.text('Average Summary',14,y);y+=3; }
+    doc.autoTable({startY:y,head:[['Roll No','Name','Total','Max','%','Exps Done','Status']],body:report.map(s=>[s.rollNo,s.name,s.grandTotal,s.grandMax,s.average+'%',`${s.completedExps}/${s.totalExps}`,s.locked?'L':'Open']),styles:{fontSize:7},headStyles:{fillColor:purple}});
+    y = doc.lastAutoTable.finalY + 10;
+  }
+  if (type==='exp'||type==='full') {
+    if (y>160) { doc.addPage('landscape');hdr(title,sub);y=27; }
+    doc.setFontSize(9);doc.setTextColor(60);doc.text('Experiment-wise Marks',14,y);y+=3;
+    doc.autoTable({startY:y,head:[['Roll No','Name',...exps.map(e=>`Exp${e.expNo}`),'Total','%']],body:report.map(s=>[s.rollNo,s.name,...s.expSummary.map(e=>e.totalMarked||0),s.grandTotal,s.average+'%']),styles:{fontSize:7},headStyles:{fillColor:purple}});
+    y = doc.lastAutoTable.finalY + 10;
+  }
+  if (type==='rubric'||type==='full') {
+    doc.addPage('landscape');hdr(title+' — Rubric-wise',sub);
+    const rows = [];
+    report.forEach(s => s.expSummary.forEach(e => e.rubricDetail.forEach(r => rows.push([s.rollNo,s.name,e.expNo,e.expName.substring(0,20),r.rubricNo,r.rubricName.substring(0,25),r.isCommon?'C':'S',r.mark===''?'-':r.mark,r.maxMark]))));
+    doc.autoTable({startY:26,head:[['Roll No','Name','Exp','Experiment','Rub#','Rubric Name','Type','Mark','Max']],body:rows,styles:{fontSize:7},headStyles:{fillColor:purple}});
+  }
+  doc.save(`LabMark_${code}_${type}.pdf`);
+  toast('PDF downloaded!','success');
+}
+
+// =====================================================
+//  MARK REGISTER — Core logic
+// =====================================================
+
+async function mrLoadExperiments() {
+  const courseCode = document.getElementById('mr-c').value;
+  const expEl = document.getElementById('mr-e');
+  expEl.innerHTML = '<option value="">Select Experiment</option>';
+  expEl.disabled = true;
+  if (!courseCode) return;
+  const res = await api({action:'getExperiments', courseCode});
+  (res.experiments||[]).forEach(e => {
+    expEl.innerHTML += `<option value="${e.expNo}">${e.expNo}. ${e.expName}</option>`;
+  });
+  expEl.disabled = false;
+}
+
+async function mrLoad() {
+  const courseCode = document.getElementById('mr-c').value;
+  const expNo      = document.getElementById('mr-e').value;
+  const year       = document.getElementById('mr-y').value;
+  const section    = document.getElementById('mr-s').value;
+
+  if (!courseCode) { toast('Please select a course','error'); return; }
+  if (!expNo)      { toast('Please select an experiment','error'); return; }
+
+  document.getElementById('mrOutput').innerHTML = '<div class="loading"><div class="spin"></div> Loading mark register…</div>';
+  document.getElementById('mrInfoBar').style.display = 'none';
+
+  // Parallel fetch: students, marks (filtered by course+exp), rubrics, experiment list
+  const [stuRes, markRes, rubRes, expRes] = await Promise.all([
+    api({action:'getStudents',       courseCode, year, section}),
+    api({action:'getAllMarks',        courseCode, expNo}),
+    api({action:'getRubricsForExp',  courseCode, expNo}),
+    api({action:'getExperiments',    courseCode})
+  ]);
+
+  const students = (stuRes.students||[]).sort((a,b) => String(a.rollNo).localeCompare(String(b.rollNo)));
+  const marks    = markRes.marks||[];
+  const rubrics  = rubRes.rubrics||[];
+  const expList  = expRes.experiments||[];
+  const expObj   = expList.find(e => String(e.expNo) === String(expNo)) || {expName:'Experiment '+expNo, expNo};
+
+  if (!students.length) {
+    document.getElementById('mrOutput').innerHTML = '<div class="loading">No students found for selected filter.</div>';
+    return;
+  }
+  if (!rubrics.length) {
+    document.getElementById('mrOutput').innerHTML = '<div class="loading">No rubrics defined for this experiment. Add rubrics in RubricsDB.</div>';
+    return;
+  }
+
+  // Build per-student rubric mark rows
+  const stuMarks = students.map(s => {
+    const sm = marks.filter(m => String(m.rollNo) === String(s.rollNo));
+    const rubricMarks = rubrics.map(r => {
+      const entry = sm.find(m => String(m.rubricNo) === String(r.rubricNo));
+      return entry !== undefined ? entry.mark : null;
+    });
+    const totalMarked = rubricMarks.reduce((a,m) => a + (m !== null ? Number(m) : 0), 0);
+    const totalMax    = rubrics.reduce((a,r) => a + Number(r.maxMark||0), 0);
+    const hasAny      = rubricMarks.some(m => m !== null);
+    const pct         = (hasAny && totalMax > 0) ? ((totalMarked/totalMax)*100).toFixed(1) : null;
+    return {student:s, rubricMarks, totalMarked, totalMax, hasAny, pct};
+  });
+
+  // Cache for downloads
+  mrCache = { students, rubrics, expObj, courseCode, stuMarks, year, section };
+
+  // Stats
+  const totalMax   = rubrics.reduce((a,r) => a + Number(r.maxMark||0), 0);
+  const entered    = stuMarks.filter(s => s.hasAny).length;
+  const pcts       = stuMarks.filter(s => s.hasAny && s.pct !== null).map(s => parseFloat(s.pct));
+  const avgPct     = pcts.length ? (pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(1) : '—';
+  const highPct    = pcts.length ? Math.max(...pcts).toFixed(1)+'%' : '—';
+  const lowPct     = pcts.length ? Math.min(...pcts).toFixed(1)+'%' : '—';
+
+  document.getElementById('mrInfoBar').style.display = 'flex';
+  document.getElementById('mr-st-total').textContent   = students.length;
+  document.getElementById('mr-st-entered').textContent = entered;
+  document.getElementById('mr-st-max').textContent     = totalMax;
+  document.getElementById('mr-st-avg').textContent     = avgPct !== '—' ? avgPct+'%' : '—';
+  document.getElementById('mr-st-high').textContent    = highPct;
+  document.getElementById('mr-st-low').textContent     = lowPct;
+
+  // Build rubric header — spans with rubric name + max
+  const rubHdrs = rubrics.map(r =>
+    `<th class="tc" title="${r.rubricName}${r.isCommon?' (Common)':' (Specific)'}">
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:54px">
+        <span>${r.rubricNo}. ${r.rubricName.length>14 ? r.rubricName.substring(0,13)+'…' : r.rubricName}</span>
+        <span style="font-size:.62rem;opacity:.8;font-weight:400">${r.isCommon?'Common':'Specific'} | Max:${r.maxMark}</span>
+      </div>
+    </th>`
+  ).join('');
+
+  // Build rows
+  const bodyRows = stuMarks.map((s, i) => {
+    const cells = s.rubricMarks.map(m =>
+      m !== null
+        ? `<td class="tc mark-val">${m}</td>`
+        : `<td class="tc"><span class="mark-ns">—</span></td>`
+    ).join('');
+
+    const totalCell = s.hasAny
+      ? `<td class="tc total-val">${s.totalMarked}/${s.totalMax}</td>`
+      : `<td class="tc"><span class="mark-ns">—</span></td>`;
+
+    const pctCell = s.hasAny
+      ? `<td class="tc" style="font-weight:600;color:${getPctColor(parseFloat(s.pct))}">${s.pct}%</td>`
+      : `<td class="tc"><span class="mark-ns">—</span></td>`;
+
+    const statusBadge = s.student.locked
+      ? `<span class="badge bg-red">Locked</span>`
+      : s.hasAny
+        ? `<span class="badge bg-green">Done</span>`
+        : `<span class="badge bg-gray">Pending</span>`;
+
+    return `<tr>
+      <td class="tc" style="font-weight:600;color:var(--muted)">${i+1}</td>
+      <td class="left" style="font-weight:700;white-space:nowrap">${s.student.rollNo}</td>
+      <td class="left" style="white-space:nowrap">${s.student.name}</td>
+      ${cells}
+      ${totalCell}
+      ${pctCell}
+      <td class="tc">${statusBadge}</td>
+    </tr>`;
+  }).join('');
+
+  // Max marks footer row
+  const maxCells = rubrics.map(r => `<td class="tc">${r.maxMark}</td>`).join('');
+
+  document.getElementById('mrOutput').innerHTML = `
+    <div class="mr-exp-header">
+      <div>
+        <div class="mr-exp-title">Experiment ${expObj.expNo}: ${expObj.expName}</div>
+        <div class="mr-exp-sub">Course: ${courseCode} &nbsp;|&nbsp; Year: ${year||'All'} &nbsp;|&nbsp; Section: ${section||'All'} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString()}</div>
+      </div>
+      <span class="badge bg-purple">${rubrics.length} Rubrics &nbsp;|&nbsp; Max: ${totalMax} marks</span>
+    </div>
+    <div class="mr-tbl-wrap">
+      <table class="mr-tbl">
+        <thead>
+          <tr>
+            <th class="tc" rowspan="2" style="min-width:40px">S.No</th>
+            <th class="left" rowspan="2" style="min-width:80px">Roll No</th>
+            <th class="left" rowspan="2" style="min-width:130px">Name of the Student</th>
+            <th class="tc" colspan="${rubrics.length}">Rubrics</th>
+            <th class="tc" rowspan="2" style="min-width:70px">Total</th>
+            <th class="tc" rowspan="2" style="min-width:54px">%</th>
+            <th class="tc" rowspan="2" style="min-width:64px">Status</th>
+          </tr>
+          <tr>${rubHdrs}</tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="left" style="font-style:italic">Max Marks</td>
+            ${maxCells}
+            <td class="tc">${totalMax}</td>
+            <td class="tc">100%</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>`;
+}
+
+function getPctColor(pct) {
+  if (pct >= 85) return '#059669';
+  if (pct >= 70) return '#1d4ed8';
+  if (pct >= 50) return '#d97706';
+  return '#dc2626';
+}
+
+// ===== MARK REGISTER — EXCEL DOWNLOAD =====
+function mrDownloadExcel() {
+  const { students, rubrics, expObj, courseCode, stuMarks, year, section } = mrCache;
+  if (!students.length) { toast('Load a register first','error'); return; }
+
+  const wb = XLSX.utils.book_new();
+
+  // Meta rows
+  const meta = [
+    [`Mark Register — Experiment ${expObj.expNo}: ${expObj.expName}`],
+    [`Course: ${courseCode} | Year: ${year||'All'} | Section: ${section||'All'}`],
+    [`Generated: ${new Date().toLocaleString()}`],
+    []
+  ];
+
+  // Header row 1: S.No, Roll No, Name, "Rubrics" (merged span placeholder), Total, %, Status
+  const hdr1 = ['S.No', 'Roll No', 'Name of the Student',
+    ...rubrics.map(r => `${r.rubricNo}. ${r.rubricName} (Max:${r.maxMark}${r.isCommon?' - Common':' - Specific'})`),
+    'Total', '%', 'Status'
+  ];
+
+  const rows = [...meta, hdr1];
+
+  stuMarks.forEach((s, i) => {
+    const markCells = s.rubricMarks.map(m => m !== null ? m : '');
+    rows.push([
+      i+1,
+      s.student.rollNo,
+      s.student.name,
+      ...markCells,
+      s.hasAny ? s.totalMarked : '',
+      s.hasAny ? s.pct+'%' : '',
+      s.student.locked ? 'Locked' : s.hasAny ? 'Done' : 'Pending'
+    ]);
+  });
+
+  // Max row
+  rows.push(['', '', 'Max Marks', ...rubrics.map(r => r.maxMark),
+    rubrics.reduce((a,r) => a + Number(r.maxMark||0), 0), '100%', '']);
+
+  // Class stats row
+  const pcts = stuMarks.filter(s => s.hasAny).map(s => parseFloat(s.pct));
+  if (pcts.length) {
+    rows.push([]);
+    rows.push(['', '', 'Class Avg', ...rubrics.map(()=>''),
+      '', (pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(2)+'%', '']);
+    rows.push(['', '', 'Highest',   ...rubrics.map(()=>''), '', Math.max(...pcts).toFixed(1)+'%', '']);
+    rows.push(['', '', 'Lowest',    ...rubrics.map(()=>''), '', Math.min(...pcts).toFixed(1)+'%', '']);
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Column widths
+  ws['!cols'] = [
+    {wch:6}, {wch:14}, {wch:24},
+    ...rubrics.map(() => ({wch:18})),
+    {wch:10}, {wch:8}, {wch:10}
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, `Exp${expObj.expNo} Register`);
+  XLSX.writeFile(wb, `LabMark_${courseCode}_Exp${expObj.expNo}_Register.xlsx`);
+  toast('Mark Register Excel downloaded!','success');
+}
+
+// ===== MARK REGISTER — PDF DOWNLOAD =====
+function mrDownloadPDF() {
+  const { students, rubrics, expObj, courseCode, stuMarks, year, section } = mrCache;
+  if (!students.length) { toast('Load a register first','error'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+
+  const purple = [124, 58, 237];
+
+  // ---------------- HEADER ----------------
+  function drawHeader(title) {
+    doc.setFillColor(...purple);
+    doc.rect(0, 0, 210, 22, 'F');
+
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text(title, 10, 9);
+
+    doc.setFontSize(7);
+    doc.setFont('helvetica','normal');
+    doc.text(
+      `Course: ${courseCode} | Year: ${year||'All'} | Section: ${section||'All'} | ${new Date().toLocaleString()}`,
+      10, 16
+    );
+
+    doc.setTextColor(0,0,0);
+  }
+
+  const totalMax = rubrics.reduce((a,r)=>a + Number(r.maxMark||0),0);
+  const title = `Mark Register — Experiment ${expObj.expNo}: ${expObj.expName}`;
+
+  drawHeader(title);
+
+  // ---------------- TABLE HEADER ----------------
+  const head = [[
+    'S.No',
+    'Roll No',
+    'Name of the Student',
+    ...rubrics.map(r => `${r.rubricNo}\n${r.rubricName}\n(Max:${r.maxMark})`),
+    'Total'
+  ]];
+
+  // ---------------- TABLE BODY ----------------
+  const body = stuMarks.map((s, i) => [
+    i+1,
+    s.student.rollNo,
+    s.student.name,
+    ...s.rubricMarks.map(m => m ?? '—'),
+    s.hasAny ? `${s.totalMarked}/${s.totalMax}` : '—'
+  ]);
+
+  // Max row
+  body.push(['', '', 'Max Marks', ...rubrics.map(r => r.maxMark), totalMax]);
+
+  // ---------------- COLUMN WIDTH ----------------
+  const pageWidth = 210;
+  const margins = 20;
+
+  const baseWidths = [10, 30, 55, 20]; // SNo, Roll, Name, Total
+  const usedWidth = baseWidths.reduce((a,b)=>a+b,0);
+  const remaining = pageWidth - margins - usedWidth;
+
+  const rubW = rubrics.length > 0
+    ? Math.floor(remaining / rubrics.length)
+    : 18;
+
+  // ---------------- TABLE ----------------
+  doc.autoTable({
+    startY: 26,
+    head,
+    body,
+
+    styles: {
+      fontSize: 7,
+      cellPadding: 2,
+      halign: 'center',
+      valign: 'middle',
+      overflow: 'linebreak'
+    },
+
+    headStyles: {
+      fillColor: purple,
+      textColor: 255,
+      fontStyle: 'bold',
+      fontSize: 6,
+      halign: 'center',
+      valign: 'middle',
+      minCellHeight: 10,
+      cellPadding: 2.5
+    },
+
+    columnStyles: {
+      0: { cellWidth: 10 },
+      1: { cellWidth: 30 },
+      2: { cellWidth: 55, halign:'left' },
+
+      ...Object.fromEntries(
+        rubrics.map((_, i) => [3 + i, { cellWidth: rubW }])
+      ),
+
+      [3+rubrics.length]: { cellWidth:20, fontStyle:'bold' }
+    },
+
+    alternateRowStyles: { fillColor: [252,245,255] },
+
+    didDrawPage: (data) => {
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text(`Page ${data.pageNumber}`, 200, 285);
+    },
+
+    willDrawCell: (data) => {
+      if (data.row.index === stuMarks.length && data.row.section === 'body') {
+        doc.setFillColor(237,233,254);
+      }
+    }
+  });
+
+  // ---------------- SUMMARY ----------------
+  let finalY = doc.lastAutoTable.finalY + 4;
+  const pcts = stuMarks.filter(s=>s.hasAny).map(s=>parseFloat(s.pct));
+
+  if (pcts.length) {
+    if (finalY > 270) {
+      doc.addPage('portrait');
+      finalY = 28;
+    }
+
+    doc.setFillColor(248,244,255);
+    doc.setDrawColor(...purple);
+    doc.roundedRect(10, finalY, 180, 18, 2, 2, 'FD');
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...purple);
+    doc.text('Class Statistics', 14, finalY+5);
+
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(60);
+
+    const avg  = (pcts.reduce((a,b)=>a+b,0)/pcts.length).toFixed(1);
+    const high = Math.max(...pcts).toFixed(1);
+    const low  = Math.min(...pcts).toFixed(1);
+
+    doc.text(
+      `Students: ${students.length} | Entered: ${pcts.length} | Avg: ${avg}% | High: ${high}% | Low: ${low}%`,
+      14, finalY+11
+    );
+
+    finalY += 22;
+  }
+
+  // ---------------- SIGNATURE ----------------
+  let signY = finalY + 15;
+
+  if (signY > 260) {
+    doc.addPage('portrait');
+    signY = 250;
+  }
+
+  doc.setFontSize(9);
+
+  doc.line(20, signY-3, 80, signY-3);
+  doc.text('Faculty In-Charge', 50, signY, { align:'center' });
+
+  doc.line(130, signY-3, 190, signY-3);
+  doc.text('Head of the Department', 160, signY, { align:'center' });
+
+  // ---------------- SAVE ----------------
+  doc.save(`LabMark_${courseCode}_Exp${expObj.expNo}_Register.pdf`);
+  toast('Mark Register PDF downloaded!','success');
+}
+// ===== USER MANAGEMENT =====
+async function addUser() {
+  const roll = document.getElementById('u-roll').value.trim();
+  const name = document.getElementById('u-name').value.trim();
+  const pw   = document.getElementById('u-pw').value.trim();
+  if (!roll||!name||!pw) { toast('Roll No, Name and Password are required','error'); return; }
+  if (pw.length < 6) { toast('Password must be at least 6 characters','error'); return; }
+  const res = await api({action:'addUser', rollNo:roll, name, password:pw,
+    courseCode:document.getElementById('u-course').value.trim(),
+    year:document.getElementById('u-year').value.trim(),
+    section:document.getElementById('u-sec').value.trim(),
+    role:document.getElementById('u-role').value,
+    email:document.getElementById('u-email').value.trim()});
+  if (res.success) {
+    toast(res.message,'success');
+    ['u-roll','u-name','u-pw','u-course','u-year','u-sec','u-email'].forEach(id => document.getElementById(id).value = '');
+    loadUsers();
+  } else toast(res.message||'Error','error');
+}
+
+async function loadUsers() {
+  document.getElementById('usersTable').innerHTML = '<div class="loading"><div class="spin"></div> Loading…</div>';
+  const res = await api({action:'getDBData', sheetName:'UserDB'});
+  if (!res.success||!res.rows||res.rows.length<2) { document.getElementById('usersTable').innerHTML = '<div class="loading">No data</div>'; return; }
+  const rows = res.rows;
+  const head = rows[0].filter((_,i) => i!==2).map(h => `<th>${h}</th>`).join('');
+  const body = rows.slice(1).map(r => {
+    const role = String(r[6]).toLowerCase();
+    const cls  = role==='admin'?'bg-red':role==='faculty'?'bg-blue':'bg-green';
+    const cells = r.filter((_,i) => i!==2).map((c,i) => i===5?`<td><span class="badge ${cls}">${c}</span></td>`:`<td>${c}</td>`).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+  document.getElementById('usersTable').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// ===== ACTIVITY =====
+async function loadActivity() {
+  document.getElementById('actTable').innerHTML = '<div class="loading"><div class="spin"></div> Loading…</div>';
+  const res = await api({action:'getActivityLog'});
+  const logs = res.logs || [];
+  if (!logs.length) { document.getElementById('actTable').innerHTML = '<div class="loading">No activity recorded</div>'; return; }
+  document.getElementById('actTable').innerHTML = `<table><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>` +
+    logs.slice(0,200).map(l => `<tr><td style="font-size:.74rem;white-space:nowrap">${l.timestamp}</td><td><strong>${l.user}</strong></td><td><span class="badge bg-purple">${l.action}</span></td><td style="font-size:.77rem">${l.detail}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+
+init();
+</script>
+</body>
+</html>
