@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>LabMark — Sign In</title>
+<title>LabMark - Entry</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -51,7 +51,14 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;overflow:hidden}
 @keyframes rise{0%{bottom:-10px;opacity:0}10%{opacity:1}90%{opacity:.5}100%{bottom:110%;opacity:0}}
 
 /* ===== MAIN LAYOUT ===== */
-.scene{position:relative;z-index:10;height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+.scene{
+  position:relative;z-index:10;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
 
 /* ===== LOGIN CARD ===== */
 .login-card{
@@ -112,7 +119,6 @@ input[type=text],input[type=password]{
 input::placeholder{color:rgba(255,255,255,.3)}
 input:focus{border-color:rgba(168,85,247,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 3px rgba(168,85,247,.2)}
 input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
-/* Fix icon order for sibling selector */
 .inp-wrap input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
 
 .pw-toggle{
@@ -179,7 +185,6 @@ input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
 .welcome-overlay.hide{animation:overlayOut .6s .8s forwards}
 @keyframes overlayOut{to{opacity:0;transform:scale(1.05)}}
 
-/* Burst rings */
 .burst{position:absolute;border-radius:50%;border:2px solid rgba(168,85,247,.3);animation:burst 2s ease-out infinite;}
 .burst1{width:200px;height:200px;animation-delay:0s}
 .burst2{width:350px;height:350px;animation-delay:.4s}
@@ -187,7 +192,6 @@ input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
 .burst4{width:650px;height:650px;animation-delay:1.2s}
 @keyframes burst{0%{transform:scale(.2);opacity:.8}100%{transform:scale(1.5);opacity:0}}
 
-/* Check icon */
 .welcome-check{
   width:80px;height:80px;border-radius:50%;
   background:var(--grad);
@@ -199,7 +203,6 @@ input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
 @keyframes checkIn{from{opacity:0;transform:scale(0) rotate(-180deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .welcome-check svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 
-/* Welcome text */
 .welcome-role-badge{
   font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;
   color:rgba(236,72,153,.9);margin-bottom:10px;
@@ -218,7 +221,6 @@ input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
   animation:fadeUp .5s .6s both;
 }
 
-/* Progress bar */
 .progress-track{
   width:200px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;
   animation:fadeUp .4s .7s both;
@@ -234,17 +236,84 @@ input:focus+.inp-icon,input:focus~.inp-icon{stroke:rgba(168,85,247,.9)}
   animation:fadeUp .4s .7s both;
 }
 
-/* ===== MOBILE ===== */
-@media(max-width:500px){
-  .scene{padding:12px;align-items:flex-end}
-  .login-card{border-radius:24px 24px 0 0;max-width:100%;padding:28px 22px 28px;margin:0;max-height:96vh;overflow-y:auto}
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:600px){
+  html,body{overflow:hidden}
+
+  .scene{
+    align-items:center;
+    justify-content:center;
+    padding:20px 16px;
+    /* Use dvh for devices with dynamic toolbars (Safari, Chrome mobile) */
+    height:100dvh;
+    min-height:100vh;
+  }
+
+  .login-card{
+    border-radius:24px;
+    max-width:100%;
+    width:100%;
+    /* Compact vertical padding on small screens */
+    padding:24px 20px 24px;
+    /* Allow card to scroll if viewport is very short (e.g. landscape) */
+    max-height:calc(100dvh - 40px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Tighter logo */
+  .logo-ring{
+    width:48px;height:48px;border-radius:14px;
+    margin-bottom:14px;
+  }
+  .logo-ring svg{width:22px;height:22px}
+
+  .card-title{font-size:1.4rem;margin-bottom:2px}
+  .card-sub{font-size:.8rem;margin-bottom:20px}
+
+  /* Slightly tighter fields */
+  .field{margin-bottom:12px}
+  input[type=text],input[type=password]{
+    padding:12px 12px 12px 40px;
+    font-size:.88rem;
+  }
+
+  .btn-login{padding:13px;font-size:.9rem}
+
+  .card-footer{margin-top:16px;padding-top:12px;font-size:.7rem}
+
+  /* Welcome overlay responsive */
   .welcome-title{font-size:1.8rem}
-  .orb1{width:300px;height:300px}
-  .orb2{width:250px;height:250px}
+  .welcome-check{width:64px;height:64px;margin-bottom:16px}
+  .welcome-check svg{width:28px;height:28px}
 }
-@media(max-width:380px){
-  .login-card{padding:22px 16px 24px}
-  .card-title{font-size:1.35rem}
+
+/* Very short viewport — landscape phones */
+@media(max-height:500px) and (max-width:900px){
+  .scene{
+    align-items:flex-start;
+    padding:12px 16px;
+    overflow-y:auto;
+    height:100dvh;
+  }
+  .login-card{
+    max-height:none;
+    padding:20px 20px 16px;
+    margin:auto;
+  }
+  .logo-ring{width:40px;height:40px;border-radius:12px;margin-bottom:10px}
+  .logo-ring svg{width:18px;height:18px}
+  .card-title{font-size:1.2rem}
+  .card-sub{margin-bottom:14px}
+  .field{margin-bottom:10px}
+  input[type=text],input[type=password]{padding:10px 12px 10px 38px}
+  .btn-login{padding:11px}
+  .card-footer{margin-top:12px;padding-top:10px}
+
+  /* Shrink orbs so they don't impact perf on landscape */
+  .orb1{width:250px;height:250px}
+  .orb2{width:200px;height:200px}
+  .orb3,.orb4{display:none}
 }
 </style>
 </head>
@@ -364,7 +433,6 @@ function showWelcome(user){
   const overlay=document.getElementById('welcomeOverlay');
   overlay.classList.add('show');
 
-  // Redirect after animation completes
   setTimeout(()=>{
     overlay.classList.add('hide');
     setTimeout(()=>{ location.href=destinations[role]||'student.html'; },700);
@@ -396,7 +464,6 @@ async function doLogin(){
 
     if(!data.success){showErr(data.message||'Login failed. Please check credentials.');return;}
 
-    // Save session & show welcome
     sessionStorage.setItem('lm_user',JSON.stringify(data.user));
     showWelcome(data.user);
 
